@@ -2,6 +2,7 @@
 
 
 ![IMG_8128](https://github.com/user-attachments/assets/f883dad5-0eb2-406a-b26f-be974a05b9c7)
+<img src = "assets/f883dad5-0eb2-406a-b26f-be974a05b9c7)" width = "60%">
 
 
 Vanaras is a small, extensible local agent framework for programmatic code tasks, tool execution, and memory-backed context. It provides a minimal planner, a code executor, a memory store (FAISS), and a sandboxed tools layer that agents call to read/write files, run code, and apply patches.
