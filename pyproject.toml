@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+
+[project]
+name = "vanaras"
+version = "0.3.0"
+description = "Local agent framework with FAISS memory, tools, AST engine, patch engine, and Llama 3.1 tool-calling."
+authors = [{ name = "Vijay" }]
+requires-python = ">=3.10"
+readme = "README.md"
+
+dependencies = [
+    "fastapi>=0.95",
+    "uvicorn[standard]>=0.20",
+    "requests>=2.31",
+    "numpy>=1.25",
+    "faiss-cpu>=1.7.4",
+    "sentence-transformers>=2.2.2",
+    "portalocker>=2.8.0",
+    "tree_sitter>=0.20.0",
+    "unidiff>=0.6.0",
+    "pytest>=7.0",
+    "python-dotenv>=1.0"
+]
+
+# ----------------------------------------------------------
+# NO AUTODISCOVERY — ONLY these packages are included
+# ----------------------------------------------------------
+[tool.setuptools]
+packages = ["vanaras", "server"]

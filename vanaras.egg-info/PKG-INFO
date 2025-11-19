@@ -1,0 +1,18 @@
+Metadata-Version: 2.4
+Name: vanaras
+Version: 0.3.0
+Summary: Local agent framework with FAISS memory, tools, AST engine, patch engine, and Llama 3.1 tool-calling.
+Author: Vijay
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi>=0.95
+Requires-Dist: uvicorn[standard]>=0.20
+Requires-Dist: requests>=2.31
+Requires-Dist: numpy>=1.25
+Requires-Dist: faiss-cpu>=1.7.4
+Requires-Dist: sentence-transformers>=2.2.2
+Requires-Dist: portalocker>=2.8.0
+Requires-Dist: tree_sitter>=0.20.0
+Requires-Dist: unidiff>=0.6.0
+Requires-Dist: pytest>=7.0
+Requires-Dist: python-dotenv>=1.0

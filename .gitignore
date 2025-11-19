@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+vanaras/memory/faiss.index
+vanaras/memory/metadata.json
+sandbox/*
+workspaces/*
+.vscode/
+.DS_Store
