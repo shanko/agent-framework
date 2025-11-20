@@ -1,12 +1,9 @@
-<<<<<<< HEAD
 # Vanaras — Agent Framework
-=======
 <p align="center">
   <img src="assets/logo.jpg" alt="Vanaras AI Agents" width="300">
 </p>
 
 # Vanaras Agent Framework 🐒
->>>>>>> 7930e09 (docs: Update README with official logo)
 
 Vanaras is a small, extensible local agent framework for programmatic code tasks, tool execution, and memory-backed context. It provides a minimal planner, a code executor, a memory store (FAISS), and a sandboxed tools layer that agents call to read/write files, run code, and apply patches.
 
