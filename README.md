@@ -1,4 +1,7 @@
 # Vanaras — Agent Framework
+[![PyPI](https://img.shields.io/pypi/v/vanaras-agent-framework.svg)]()
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)]()
+
 <p align="center">
   <img src="assets/logo.jpg" alt="Vanaras AI Agents" width="300">
 </p>
