@@ -8,10 +8,10 @@
 Vanaras is a small, extensible local agent framework for programmatic code tasks, tool execution, and memory-backed context. It provides a minimal planner, a code executor, a memory store (FAISS), and a sandboxed tools layer that agents call to read/write files, run code, and apply patches.
 
 **Quick links**
-- Core agents: `vanaras/core/` (`PlannerAgent`, `CodeAgent`, `MemoryAgent`)
-- Tools: `vanaras/tools/` (`builtin_tools.py`, `patch_engine.py`, `ast_engine.py`, `executor.py`)
-- LLM helpers: `vanaras/llm/` (`llm_client.py`, `system_prompt.txt`)
-- Memory: `vanaras/memory/` (`memory_store.py`, `faiss.index`, `metadata.json`)
+- **Core**: `vanaras/core/` (`Agent`, `Crew`, `Task`)
+- **Legacy**: `vanaras/core/` (`PlannerAgent`, `CodeAgent`)
+- **Tools**: `vanaras/tools/` (`builtin_tools.py`, `adapter.py`)
+- **LLM**: `vanaras/llm/` (`llm_client.py`)
 
 ---
 
