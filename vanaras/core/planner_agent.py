@@ -1,41 +1,47 @@
-# vanaras/core/planner_agent.py
-"""
-PlannerAgent: uses LLM (stub) to create step list.
-"""
-
+import os
 import json
-from vanaras.config import LLM_URL, LLM_MODEL
-import requests
+import re
+from vanaras.llm.llm_client import ask_llm
 
 
 class PlannerAgent:
     def __init__(self):
-        pass
+        # Load system prompt
+        prompt_path = os.path.join(os.path.dirname(__file__), "../llm/system_prompt.txt")
+        if os.path.exists(prompt_path):
+            with open(prompt_path, "r") as f:
+                self.system_prompt = f.read()
+        else:
+            self.system_prompt = "You are a coding agent. Return JSON steps."
 
     def plan(self, goal: str, workspace: str = "default") -> dict:
-        # Minimal: one step create file if goal contains 'create file'
-        steps = []
-        if "create file" in goal.lower():
-            # naive parse
-            parts = goal.split("create file")
-            if len(parts) > 1:
-                rest = parts[1].strip()
-                steps.append(
-                    {
-                        "id": "s1",
-                        "type": "code",
-                        "desc": f"create {rest}",
-                        "tool": "write_file",
-                    }
-                )
-        # fallback - single step ask
-        if not steps:
-            steps.append(
-                {
-                    "id": "s1",
-                    "type": "code",
-                    "desc": f"Investigate: {goal}",
-                    "tool": "read_file",
-                }
-            )
-        return {"goal": goal, "steps": steps}
+        messages = [
+            {"role": "system", "content": self.system_prompt},
+            {"role": "user", "content": f"Goal: {goal}\nWorkspace: {workspace}"}
+        ]
+        
+        response = ask_llm(messages)
+        
+        if "error" in response:
+            return {"goal": goal, "steps": [], "error": response["error"]}
+            
+        # Extract content from Ollama response
+        # Ollama: response["message"]["content"]
+        content = response.get("message", {}).get("content", "")
+        
+        # Parse JSON from content
+        try:
+            # Try direct parse
+            plan_data = json.loads(content)
+        except json.JSONDecodeError:
+            # Try to find JSON block
+            match = re.search(r"\{.*\}", content, re.DOTALL)
+            if match:
+                try:
+                    plan_data = json.loads(match.group(0))
+                except:
+                    return {"goal": goal, "steps": [], "error": "Failed to parse JSON from LLM"}
+            else:
+                return {"goal": goal, "steps": [], "error": "No JSON found in LLM response"}
+                
+        return {"goal": goal, "steps": plan_data.get("steps", [])}

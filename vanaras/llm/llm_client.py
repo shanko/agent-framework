@@ -12,6 +12,7 @@ def ask_llm(messages, tools=None):
     payload = {
         "model": LLM_MODEL,
         "messages": messages,
+        "stream": False,
     }
 
     if tools:
@@ -26,6 +27,6 @@ def ask_llm(messages, tools=None):
     try:
         data = r.json()
     except Exception:
-        return {"error": "Invalid JSON from LLM"}
+        return {"error": f"Invalid JSON from LLM. Raw response: {r.text[:200]}..."}
 
     return data

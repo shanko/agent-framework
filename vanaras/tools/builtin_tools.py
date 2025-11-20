@@ -81,3 +81,16 @@ def run_tool(name: str, args: Dict[str, Any]):
 
 def get_tool_names():
     return list(TOOLS.keys())
+
+
+class FileTool:
+    """
+    A simple wrapper for the write_file tool to be used with the Agent class.
+    """
+    def __init__(self):
+        self.name = "write_file"
+        self.description = "Writes content to a file. Args: path (str), content (str)"
+        self.args_schema = {"path": "str", "content": "str"}
+
+    def execute(self, path: str, content: str) -> str:
+        return tool_write_file(path, content)
