@@ -13,5 +13,10 @@ setup(
         "langchain-core>=0.1.10",
         "wikipedia>=1.4.0"
     ],
+    entry_points={
+        "console_scripts": [
+            "vanaras=vanaras.cli:main",
+        ],
+    },
     python_requires=">=3.8",
 )
