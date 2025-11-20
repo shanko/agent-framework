@@ -35,6 +35,9 @@ vanaras init my_new_agent
 # Run your project
 cd my_new_agent
 vanaras run
+
+# Launch the Dashboard
+vanaras dashboard
 ```
 
 ## Running Tests

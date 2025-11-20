@@ -1,0 +1,46 @@
+import os
+import json
+import time
+from flask import Flask, render_template, Response, stream_with_context
+
+# Define paths relative to this file
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TEMPLATE_DIR = os.path.join(BASE_DIR, "templates")
+
+# The events file is at the repo root (or CWD when running)
+# We'll look for it in CWD first, then fallback to package root if needed
+EVENTS_FILE = "vanaras_events.jsonl"
+
+app = Flask(__name__, template_folder=TEMPLATE_DIR)
+
+def event_stream():
+    """Yields new lines from the events file as SSE."""
+    if not os.path.exists(EVENTS_FILE):
+        # If no events file, just wait
+        while not os.path.exists(EVENTS_FILE):
+            time.sleep(1)
+    
+    with open(EVENTS_FILE, "r") as f:
+        # Go to end of file to start (optional, or read all)
+        # f.seek(0, 2) 
+        while True:
+            line = f.readline()
+            if not line:
+                time.sleep(0.1)
+                continue
+            yield f"data: {line}\n\n"
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+@app.route("/events")
+def events():
+    return Response(stream_with_context(event_stream()), mimetype="text/event-stream")
+
+def run_dashboard(port=5001):
+    print(f"🚀 Vanaras Dashboard running at http://localhost:{port}")
+    app.run(debug=True, port=port, use_reloader=False)
+
+if __name__ == "__main__":
+    run_dashboard()

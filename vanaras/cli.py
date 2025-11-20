@@ -79,12 +79,18 @@ def main():
     run_parser = subparsers.add_parser("run", help="Run a script")
     run_parser.add_argument("script", nargs="?", default="main.py", help="Script to run (default: main.py)")
     
+    # Dashboard command
+    subparsers.add_parser("dashboard", help="Launch the Mission Control Dashboard")
+
     args = parser.parse_args()
     
     if args.command == "init":
         init_project(args)
     elif args.command == "run":
         run_project(args)
+    elif args.command == "dashboard":
+        from vanaras.dashboard.app import run_dashboard
+        run_dashboard()
     else:
         parser.print_help()
 

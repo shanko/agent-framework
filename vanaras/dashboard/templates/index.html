@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Vanaras Mission Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .card {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+        }
+
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-active {
+            background-color: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        .status-idle {
+            background-color: #94a3b8;
+        }
+
+        .status-error {
+            background-color: #ef4444;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header
+        class="h-16 border-b border-slate-700 flex items-center justify-between px-6 bg-slate-900/50 backdrop-blur-md z-10">
+        <div class="flex items-center gap-3">
+            <div class="text-2xl">🐒</div>
+            <h1 class="text-xl font-bold tracking-tight text-white">Vanaras <span
+                    class="text-sky-400 font-light">Mission Control</span></h1>
+        </div>
+        <div class="flex items-center gap-4 text-sm text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="status-dot status-active" id="connection-status"></span>
+                <span id="connection-text">Connected</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex overflow-hidden">
+
+        <!-- Left: Agent Grid -->
+        <div class="flex-1 p-6 overflow-y-auto border-r border-slate-700">
+            <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Active Agents</h2>
+            <div id="agent-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- Agent Cards will be injected here -->
+            </div>
+        </div>
+
+        <!-- Right: Live Feed & Tasks -->
+        <div class="w-96 flex flex-col bg-slate-900/30">
+
+            <!-- Task List -->
+            <div class="h-1/3 border-b border-slate-700 flex flex-col">
+                <div class="p-4 border-b border-slate-700 bg-slate-800/50">
+                    <h2 class="text-xs font-bold text-slate-300 uppercase">Task Queue</h2>
+                </div>
+                <div id="task-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+                    <!-- Tasks injected here -->
+                    <div class="text-slate-500 text-sm italic text-center mt-4">No active tasks</div>
+                </div>
+            </div>
+
+            <!-- Live Logs -->
+            <div class="flex-1 flex flex-col min-h-0">
+                <div class="p-4 border-b border-slate-700 bg-slate-800/50 flex justify-between items-center">
+                    <h2 class="text-xs font-bold text-slate-300 uppercase">System Logs</h2>
+                    <button onclick="clearLogs()" class="text-xs text-slate-500 hover:text-white">Clear</button>
+                </div>
+                <div id="log-feed" class="flex-1 overflow-y-auto p-4 font-mono text-xs space-y-2">
+                    <!-- Logs injected here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const agentGrid = document.getElementById('agent-grid');
+        const taskList = document.getElementById('task-list');
+        const logFeed = document.getElementById('log-feed');
+        const agents = {}; // Store agent state
+
+        function connectSSE() {
+            const evtSource = new EventSource("/events");
+
+            evtSource.onmessage = function (event) {
+                const data = JSON.parse(event.data);
+                handleEvent(data);
+            };
+
+            evtSource.onerror = function () {
+                document.getElementById('connection-status').className = 'status-dot status-error';
+                document.getElementById('connection-text').innerText = 'Disconnected';
+                evtSource.close();
+                setTimeout(connectSSE, 3000);
+            };
+
+            evtSource.onopen = function () {
+                document.getElementById('connection-status').className = 'status-dot status-active';
+                document.getElementById('connection-text').innerText = 'Live';
+            };
+        }
+
+        function handleEvent(data) {
+            // Log everything to the feed
+            addLog(data);
+
+            // Update State based on event type
+            if (data.event === "AGENT_START") {
+                updateAgent(data.data.role, "Working", data.data.task);
+            } else if (data.event === "AGENT_THOUGHT") {
+                updateAgent(data.data.role, "Thinking", null, data.data.thought);
+            } else if (data.event === "AGENT_END") {
+                updateAgent(data.data.role, "Idle", null, "Task Completed");
+            } else if (data.event === "TASK_START") {
+                addTask(data.data.description);
+            }
+        }
+
+        function updateAgent(role, status, task, thought) {
+            if (!agents[role]) {
+                createAgentCard(role);
+            }
+
+            const card = document.getElementById(`agent-${role}`);
+            const statusEl = document.getElementById(`status-${role}`);
+            const taskEl = document.getElementById(`task-${role}`);
+            const thoughtEl = document.getElementById(`thought-${role}`);
+            const dot = document.getElementById(`dot-${role}`);
+
+            if (status) {
+                statusEl.innerText = status;
+                if (status === "Working" || status === "Thinking") {
+                    dot.className = "status-dot status-active animate-pulse";
+                    statusEl.className = "text-xs font-medium text-green-400";
+                } else {
+                    dot.className = "status-dot status-idle";
+                    statusEl.className = "text-xs font-medium text-slate-400";
+                }
+            }
+
+            if (task) taskEl.innerText = task;
+            if (thought) thoughtEl.innerText = thought;
+        }
+
+        function createAgentCard(role) {
+            const div = document.createElement('div');
+            div.id = `agent-${role}`;
+            div.className = 'card p-5 flex flex-col gap-3 transition-all duration-300 hover:border-sky-500/50';
+            div.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <div class="flex items-center gap-3">
+                        <div class="h-10 w-10 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                            ${role[0]}
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white">${role}</h3>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span id="dot-${role}" class="status-dot status-idle"></span>
+                                <span id="status-${role}" class="text-xs font-medium text-slate-400">Idle</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-2 space-y-2">
+                    <div class="bg-slate-900/50 rounded p-2 border border-slate-800">
+                        <div class="text-[10px] uppercase text-slate-500 font-bold mb-1">Current Task</div>
+                        <div id="task-${role}" class="text-xs text-slate-300 line-clamp-2">No active task</div>
+                    </div>
+                    <div class="bg-slate-900/50 rounded p-2 border border-slate-800">
+                        <div class="text-[10px] uppercase text-slate-500 font-bold mb-1">Latest Thought</div>
+                        <div id="thought-${role}" class="text-xs text-sky-300/80 mono line-clamp-3">...</div>
+                    </div>
+                </div>
+            `;
+            agentGrid.appendChild(div);
+            agents[role] = true;
+        }
+
+        function addTask(desc) {
+            const div = document.createElement('div');
+            div.className = 'bg-slate-800/50 p-3 rounded border-l-2 border-sky-500 text-xs text-slate-300';
+            div.innerText = desc;
+            taskList.prepend(div);
+        }
+
+        function addLog(data) {
+            const div = document.createElement('div');
+            const time = new Date().toLocaleTimeString().split(' ')[0];
+            let color = 'text-slate-400';
+            if (data.event.includes('ERROR')) color = 'text-red-400';
+            if (data.event.includes('START')) color = 'text-green-400';
+
+            div.className = `flex gap-2 ${color} hover:bg-white/5 p-1 rounded`;
+            div.innerHTML = `<span class="opacity-50">[${time}]</span> <span class="font-bold">${data.event}</span>`;
+            logFeed.prepend(div);
+        }
+
+        function clearLogs() {
+            logFeed.innerHTML = '';
+        }
+
+        // Start
+        connectSSE();
+    </script>
+</body>
+
+</html>

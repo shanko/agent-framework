@@ -18,5 +18,6 @@ setup(
             "vanaras=vanaras.cli:main",
         ],
     },
+    include_package_data=True,
     python_requires=">=3.8",
 )
