@@ -10,6 +10,7 @@ class Agent:
         goal: str,
         backstory: str,
         tools: List[Any] = None,
+        memory: bool = False,
         human_input: bool = False,
         verbose: bool = False
     ):
@@ -19,6 +20,11 @@ class Agent:
         self.tools = tools or []
         self.human_input = human_input
         self.verbose = verbose
+        self.memory = None
+
+        if memory:
+            from vanaras.core.memory_agent import MemoryAgent
+            self.memory = MemoryAgent()
 
     def execute_task(self, task: Task, context: str = None) -> str:
         """
