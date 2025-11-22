@@ -7,3 +7,12 @@ sandbox/*
 workspaces/*
 .vscode/
 .DS_Store
+
+# Python build artifacts
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Event logs
+vanaras_events.jsonl
