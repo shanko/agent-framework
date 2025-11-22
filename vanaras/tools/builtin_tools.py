@@ -35,7 +35,22 @@ def tool_read_file(path: str) -> str:
 
 
 def tool_write_file(path: str, content: str) -> str:
+    import ast
+    
     p = _abs_path("", path)
+    
+    # Validate Python syntax before writing
+    if p.endswith('.py'):
+        try:
+            ast.parse(content)
+        except SyntaxError as e:
+            return (
+                f"ERROR: Invalid Python syntax in content:\n"
+                f"Line {e.lineno}: {e.msg}\n"
+                f"HINT: Check for unescaped quotes, unclosed strings, or malformed escape sequences.\n"
+                f"Do NOT use escape sequences like \\n in the content - write actual newlines."
+            )
+    
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
         f.write(content)
