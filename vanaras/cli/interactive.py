@@ -260,7 +260,7 @@ def handle_request(user_input: str):
         target_file = file_path
         
     if target_file:
-        from vanaras.agents.critic import CriticAgent
+        from vanaras.core.critic_agent import CriticAgent
         critic_agent = CriticAgent(verbose=True)
         
         critic_task = Task(
@@ -283,7 +283,7 @@ def handle_request(user_input: str):
     
     # Add Validation Agent if language is Python
     if language == "Python":
-        from vanaras.agents.validator import ValidationAgent
+        from vanaras.core.validator_agent import ValidationAgent
         validation_agent = ValidationAgent(verbose=True)
             
         if target_file:
