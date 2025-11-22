@@ -160,7 +160,7 @@ def create_agent_for_intent(intent: IntentType, language: str = "Python") -> Age
             goal=f"Create high-quality, functional {language} applications.",
             backstory=f"You are an expert {language} developer who writes clean, well-documented code.",
             tools=[FileTool()],
-            verbose=False  # Clean output for CLI
+            verbose=True  # Show thoughts
         )
     
     elif intent == "FIX":
@@ -174,7 +174,7 @@ def create_agent_for_intent(intent: IntentType, language: str = "Python") -> Age
             goal="Identify and fix bugs efficiently ensuring code runs correctly.",
             backstory=f"You are an expert at debugging {language} code. You are meticulous and check code line-by-line.",
             tools=tools,
-            verbose=False
+            verbose=True
         )
     
     elif intent == "ANALYZE":
@@ -183,7 +183,7 @@ def create_agent_for_intent(intent: IntentType, language: str = "Python") -> Age
             goal="Analyze code for issues and provide recommendations.",
             backstory=f"You are a meticulous {language} code reviewer.",
             tools=[FileTool()],
-            verbose=False
+            verbose=True
         )
     
     else:
@@ -193,7 +193,7 @@ def create_agent_for_intent(intent: IntentType, language: str = "Python") -> Age
             goal=f"Help with {language} development tasks.",
             backstory=f"You are a helpful {language} developer.",
             tools=[FileTool()],
-            verbose=False
+            verbose=True
         )
 
 
@@ -283,7 +283,7 @@ def handle_request(user_input: str):
             goal="Rigorously test the code to ensure it runs without errors and meets requirements.",
             backstory="You are a meticulous QA engineer who checks every detail. You run the code and verify it works.",
             tools=[RunScriptTool(), ReadFileTool(), FileTool()],
-            verbose=False
+            verbose=True
         )
         
         # Determine file path to validate
@@ -314,7 +314,7 @@ def handle_request(user_input: str):
     crew = Crew(
         agents=agents,
         tasks=tasks,
-        verbose=False  # Clean output
+        verbose=True  # Show progress
     )
     
     # Execute
