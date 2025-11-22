@@ -20,6 +20,43 @@ from vanaras.tools.builtin_tools import FileTool, PatchTool
 IntentType = Literal["CREATE", "FIX", "ANALYZE", "UNKNOWN"]
 
 
+def detect_language(user_input: str) -> tuple[str, str]:
+    """
+    Detect programming language from user input.
+    Returns: (language_name, file_extension)
+    """
+    lower_input = user_input.lower()
+    
+    # Check for language keywords
+    if any(word in lower_input for word in ["javascript", "js", "node.js", "nodejs"]):
+        return ("JavaScript", ".js")
+    
+    if any(word in lower_input for word in ["typescript", "ts"]):
+        return ("TypeScript", ".ts")
+    
+    if any(word in lower_input for word in ["golang", "go "]):
+        return ("Go", ".go")
+    
+    if any(word in lower_input for word in ["rust", "rs"]):
+        return ("Rust", ".rs")
+    
+    if any(word in lower_input for word in ["c++", "cpp", "cxx"]):
+        return ("C++", ".cpp")
+    
+    if any(word in lower_input for word in ["java"]):
+        return ("Java", ".java")
+    
+    if any(word in lower_input for word in ["html", "web page", "website"]):
+        return ("HTML", ".html")
+    
+    if any(word in lower_input for word in ["css", "stylesheet"]):
+        return ("CSS", ".css")
+    
+    # Default to Python
+    return ("Python", ".py")
+
+
+
 def classify_intent(user_input: str) -> IntentType:
     """
     Simple keyword-based intent classification.
@@ -56,33 +93,33 @@ def extract_project_name(user_input: str) -> str:
     return user_input.strip()
 
 
-def create_agent_for_intent(intent: IntentType) -> Agent:
+def create_agent_for_intent(intent: IntentType, language: str = "Python") -> Agent:
     """
-    Create an appropriate agent based on the classified intent.
+    Create an appropriate agent based on the classified intent and language.
     """
     if intent == "CREATE":
         return Agent(
-            role="Senior Python Developer",
-            goal="Create high-quality, functional Python applications.",
-            backstory="You are an expert Python developer who writes clean, well-documented code.",
+            role=f"Senior {language} Developer",
+            goal=f"Create high-quality, functional {language} applications.",
+            backstory=f"You are an expert {language} developer who writes clean, well-documented code.",
             tools=[FileTool()],
             verbose=False  # Clean output for CLI
         )
     
     elif intent == "FIX":
         return Agent(
-            role="Senior Python Bug Fixer",
+            role=f"Senior {language} Bug Fixer",
             goal="Identify and fix bugs efficiently using minimal changes.",
-            backstory="You are an expert at debugging and creating precise patches.",
+            backstory=f"You are an expert at debugging {language} code and creating precise patches.",
             tools=[PatchTool(), FileTool()],
             verbose=False
         )
     
     elif intent == "ANALYZE":
         return Agent(
-            role="Senior Code Auditor",
+            role=f"Senior {language} Code Auditor",
             goal="Analyze code for issues and provide recommendations.",
-            backstory="You are a meticulous code reviewer.",
+            backstory=f"You are a meticulous {language} code reviewer.",
             tools=[FileTool()],
             verbose=False
         )
@@ -90,9 +127,9 @@ def create_agent_for_intent(intent: IntentType) -> Agent:
     else:
         # Default
         return Agent(
-            role="Python Developer",
-            goal="Help with Python development tasks.",
-            backstory="You are a helpful Python developer.",
+            role=f"{language} Developer",
+            goal=f"Help with {language} development tasks.",
+            backstory=f"You are a helpful {language} developer.",
             tools=[FileTool()],
             verbose=False
         )
@@ -102,22 +139,25 @@ def handle_request(user_input: str):
     """
     Process a user request and orchestrate agents to fulfill it.
     """
-    # Classify intent
+    # Classify intent and detect language
     intent = classify_intent(user_input)
+    language, file_ext = detect_language(user_input)
     
-    # Create agent
-    agent = create_agent_for_intent(intent)
+    # Create agent for the detected language
+    agent = create_agent_for_intent(intent, language)
     
     # Build task description based on intent
     if intent == "CREATE":
         project_name = extract_project_name(user_input)
+        filename = project_name.replace(' ', '_') + file_ext
+        
         task_description = (
-            f"Create a complete, functional Python program for: {project_name}\n"
+            f"Create a complete, functional {language} program for: {project_name}\n"
             f"Requirements:\n"
-            f"- Save to 'sandbox/{project_name.replace(' ', '_')}.py'\n"
-            f"- Include proper documentation\n"
-            f"- Make it runnable immediately\n"
-            f"- Use standard libraries or pygame if appropriate\n"
+            f"- Save to 'sandbox/{filename}'\n"
+            f"- Include proper documentation and comments\n"
+            f"- Make it runnable/compilable immediately\n"
+            f"- Use standard libraries when possible\n"
             f"IMPORTANT: Use write_file tool with the COMPLETE code."
         )
         expected_output = f"Confirmation that the file was created successfully."
@@ -125,12 +165,13 @@ def handle_request(user_input: str):
     elif intent == "FIX":
         task_description = (
             f"User request: {user_input}\n"
+            f"Language: {language}\n"
             f"Analyze the issue, identify the bug, and fix it using apply_patch or write_file."
         )
         expected_output = "Confirmation that the bug is fixed."
         
     else:  # ANALYZE or UNKNOWN
-        task_description = user_input
+        task_description = f"User request: {user_input}\nLanguage context: {language}"
         expected_output = "Analysis results or completed task."
     
     # Create task
@@ -148,7 +189,7 @@ def handle_request(user_input: str):
     )
     
     # Execute
-    print(f"✨ Working on it...")
+    print(f"✨ Working on it ({language})...")
     try:
         result = crew.kickoff()
         print(f"\n✅ Done!")
