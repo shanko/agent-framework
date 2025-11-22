@@ -115,6 +115,41 @@ def extract_project_name(user_input: str) -> str:
 
 
 
+class ReadFileTool:
+    def __init__(self):
+        self.name = "read_file"
+        self.description = "Read the contents of a file. Args: path (str)"
+        self.args_schema = {"path": "str"}
+    
+    def execute(self, path: str) -> str:
+        from vanaras.tools.builtin_tools import tool_read_file
+        return tool_read_file(path)
+
+class RunScriptTool:
+    def __init__(self):
+        self.name = "run_script"
+        self.description = "Run a python script to check for errors. Args: path (str)"
+        self.args_schema = {"path": "str"}
+    
+    def execute(self, path: str) -> str:
+        import subprocess
+        try:
+            # Run with timeout to prevent hanging
+            result = subprocess.run(
+                [sys.executable, path], 
+                capture_output=True, 
+                text=True, 
+                timeout=15
+            )
+            output = f"Exit Code: {result.returncode}\n"
+            if result.stdout: output += f"STDOUT:\n{result.stdout}\n"
+            if result.stderr: output += f"STDERR:\n{result.stderr}\n"
+            return output
+        except subprocess.TimeoutExpired:
+            return "Error: Script execution timed out (15s limit)"
+        except Exception as e:
+            return f"Error running script: {str(e)}"
+
 def create_agent_for_intent(intent: IntentType, language: str = "Python") -> Agent:
     """
     Create an appropriate agent based on the classified intent and language.
@@ -129,76 +164,10 @@ def create_agent_for_intent(intent: IntentType, language: str = "Python") -> Age
         )
     
     elif intent == "FIX":
-        # Create tools for reading and running
-        from vanaras.tools.builtin_tools import tool_read_file
-        import subprocess
-        
-        class ReadFileTool:
-            def __init__(self):
-                self.name = "read_file"
-                self.description = "Read the contents of a file. Args: path (str)"
-                self.args_schema = {"path": "str"}
-            
-            def execute(self, path: str) -> str:
-                return tool_read_file(path)
-
-        class RunScriptTool:
-            def __init__(self):
-                self.name = "run_script"
-                self.description = "Run a python script to check for errors. Args: path (str)"
-                self.args_schema = {"path": "str"}
-            
-            def execute(self, path: str) -> str:
-                try:
-                    # Run with timeout to prevent hanging
-                    result = subprocess.run(
-                        [sys.executable, path], 
-                        capture_output=True, 
-                        text=True, 
-                        timeout=15
-                    )
-                    output = f"Exit Code: {result.returncode}\n"
-                    if result.stdout: output += f"STDOUT:\n{result.stdout}\n"
-                    if result.stderr: output += f"STDERR:\n{result.stderr}\n"
-                    return output
-                except subprocess.TimeoutExpired:
-                    return "Error: Script execution timed out (15s limit)"
-                except Exception as e:
-                    return f"Error running script: {str(e)}"
-
         # Select tools based on language
         tools = [ReadFileTool(), PatchTool(), FileTool()]
         if language == "Python":
             tools.append(RunScriptTool())
-
-        # Extract file path if mentioned
-        import re
-        file_match = re.search(r'(sandbox/[\w/.]+\.[\w]+)', user_input)
-        
-        if file_match:
-            file_path = file_match.group(1)
-            task_description = (
-                f"User request: {user_input}\n"
-                f"File to fix: {file_path}\n"
-                f"Language: {language}\n"
-                f"\nSteps:\n"
-                f"1. Read the file '{file_path}' to understand the code.\n"
-                f"2. Perform a LINE-BY-LINE analysis to identify syntax errors, logical bugs, or missing imports.\n"
-                f"3. If Python, use run_script to see actual error messages.\n"
-                f"4. Fix the issues using apply_patch (preferred) or write_file.\n"
-                f"5. Verify the fix by running the script again (if Python).\n"
-                f"6. Explain exactly what was fixed.\n"
-            )
-        else:
-            task_description = (
-                f"User request: {user_input}\n"
-                f"Language: {language}\n"
-                f"Steps:\n"
-                f"1. Analyze the issue thoroughly (line-by-line check).\n"
-                f"2. Identify the bug.\n"
-                f"3. Fix it using apply_patch or write_file.\n"
-                f"4. Verify if possible.\n"
-            )
         
         return Agent(
             role=f"Senior {language} Bug Fixer",
@@ -272,16 +241,22 @@ def handle_request(user_input: str):
                 f"File to fix: {file_path}\n"
                 f"Language: {language}\n"
                 f"\nSteps:\n"
-                f"1. Read the file '{file_path}' to understand the current code\n"
-                f"2. Identify the issue/bug\n"
-                f"3. Use apply_patch to fix it (preferred) OR write_file to overwrite if major changes needed\n"
-                f"4. Explain what was fixed\n"
+                f"1. Read the file '{file_path}' to understand the code.\n"
+                f"2. Perform a LINE-BY-LINE analysis to identify syntax errors, logical bugs, or missing imports.\n"
+                f"3. If Python, use run_script to see actual error messages.\n"
+                f"4. Fix the issues using apply_patch (preferred) or write_file.\n"
+                f"5. Verify the fix by running the script again (if Python).\n"
+                f"6. Explain exactly what was fixed.\n"
             )
         else:
             task_description = (
                 f"User request: {user_input}\n"
                 f"Language: {language}\n"
-                f"Analyze the issue, identify the bug, and fix it using apply_patch or write_file."
+                f"Steps:\n"
+                f"1. Analyze the issue thoroughly (line-by-line check).\n"
+                f"2. Identify the bug.\n"
+                f"3. Fix it using apply_patch or write_file.\n"
+                f"4. Verify if possible.\n"
             )
         
         expected_output = "Confirmation that the bug is fixed."
@@ -297,10 +272,48 @@ def handle_request(user_input: str):
         agent=agent
     )
     
+    agents = [agent]
+    tasks = [task]
+    
+    # Add Validation Agent if language is Python
+    if language == "Python":
+        # Create validation agent
+        validation_agent = Agent(
+            role="Senior QA Engineer",
+            goal="Rigorously test the code to ensure it runs without errors and meets requirements.",
+            backstory="You are a meticulous QA engineer who checks every detail. You run the code and verify it works.",
+            tools=[RunScriptTool(), ReadFileTool(), FileTool()],
+            verbose=False
+        )
+        
+        # Determine file path to validate
+        target_file = None
+        if intent == "CREATE":
+            target_file = f"sandbox/{filename}"
+        elif intent == "FIX" and 'file_path' in locals():
+            target_file = file_path
+            
+        if target_file:
+            validation_task = Task(
+                description=(
+                    f"Validate the file '{target_file}':\n"
+                    f"1. Read the file to check for syntax errors or missing imports.\n"
+                    f"2. Run the script using run_script tool.\n"
+                    f"3. Report ANY errors found.\n"
+                    f"4. If errors exist, explain what needs to be fixed.\n"
+                    f"5. If it works perfectly, confirm it.\n"
+                ),
+                expected_output="Validation report confirming if the code works or listing errors.",
+                agent=validation_agent
+            )
+            
+            agents.append(validation_agent)
+            tasks.append(validation_task)
+    
     # Create crew
     crew = Crew(
-        agents=[agent],
-        tasks=[task],
+        agents=agents,
+        tasks=tasks,
         verbose=False  # Clean output
     )
     
