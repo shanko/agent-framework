@@ -161,6 +161,14 @@
                 updateAgent(data.data.role, "Idle", null, "Task Completed");
             } else if (data.event === "TASK_START") {
                 addTask(data.data.description);
+                // Also update the agent assigned to this task if we knew who it was
+                 if (data.data.agent) {
+                    updateAgent(data.data.agent, "Working", data.data.description);
+                }
+            } else if (data.event === "PLAN_CREATED") {
+                // Clear old tasks and add new ones
+                taskList.innerHTML = '';
+                data.data.tasks.forEach(t => addTask(t.description));
             }
         }
 
@@ -237,7 +245,7 @@
             const time = new Date().toLocaleTimeString().split(' ')[0];
             let color = 'text-slate-400';
             if (data.event.includes('ERROR')) color = 'text-red-400';
-            if (data.event.includes('START')) color = 'text-green-400';
+            if (data.event.includes('START') || data.event.includes('CREATED')) color = 'text-green-400';
 
             div.className = `flex gap-2 ${color} hover:bg-white/5 p-1 rounded`;
             div.innerHTML = `<span class="opacity-50">[${time}]</span> <span class="font-bold">${data.event}</span>`;

@@ -153,6 +153,8 @@ class Crew:
             })
 
             # Execute task with context from previous tasks
+            if self.verbose:
+                print(f"\n✨ Working on it ({task.agent.role})...")
             result = task.execute(context)
             task.output = result
             
