@@ -76,6 +76,10 @@
                     class="text-sky-400 font-light">Mission Control</span></h1>
         </div>
         <div class="flex items-center gap-4 text-sm text-slate-400">
+            <button onclick="resetDashboard()"
+                class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs font-medium transition-colors">
+                🔄 Reset
+            </button>
             <div class="flex items-center gap-2">
                 <span class="status-dot status-active" id="connection-status"></span>
                 <span id="connection-text">Connected</span>
@@ -290,6 +294,35 @@
 
         function clearLogs() {
             logFeed.innerHTML = '';
+        }
+
+        function resetDashboard() {
+            if (!confirm('Reset dashboard? This will clear all agents, tasks, and logs.')) {
+                return;
+            }
+
+            fetch('/api/reset', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    // Clear UI
+                    agentGrid.innerHTML = '';
+                    taskList.innerHTML = '<div class="text-slate-500 text-sm italic text-center mt-4">No active tasks</div>';
+                    logFeed.innerHTML = '';
+
+                    // Reset agents state
+                    for (let key in agents) {
+                        delete agents[key];
+                    }
+
+                    console.log('Dashboard reset:', data);
+                })
+                .catch(err => {
+                    console.error('Reset error:', err);
+                    alert('Failed to reset dashboard');
+                });
         }
 
         function sendCommand() {

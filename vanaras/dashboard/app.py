@@ -58,6 +58,17 @@ def command():
     
     return jsonify({"status": "Command received", "command": cmd})
 
+@app.route("/api/reset", methods=["POST"])
+def reset():
+    from flask import jsonify
+    import os
+    
+    # Clear the events file
+    if os.path.exists(EVENTS_FILE):
+        os.remove(EVENTS_FILE)
+    
+    return jsonify({"status": "Dashboard reset"})
+
 def run_dashboard(port=5001):
     print(f"🚀 Vanaras Dashboard running at http://localhost:{port}")
     app.run(debug=True, port=port, use_reloader=False)
