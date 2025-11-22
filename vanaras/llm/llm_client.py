@@ -19,7 +19,7 @@ def ask_llm(messages, tools=None):
         payload["tools"] = tools
 
     try:
-        r = requests.post(LLM_URL, json=payload, timeout=120)
+        r = requests.post(LLM_URL, json=payload, timeout=300)
         r.raise_for_status()
     except Exception as e:
         return {"error": f"LLM request failed: {e}"}

@@ -94,3 +94,42 @@ class FileTool:
 
     def execute(self, path: str, content: str) -> str:
         return tool_write_file(path, content)
+
+
+class PatchTool:
+    """
+    A simple text-based patching tool that replaces old_text with new_text in a file.
+    Much easier for LLMs than generating unified diffs.
+    """
+    def __init__(self):
+        self.name = "apply_patch"
+        self.description = "Apply a simple text patch to a file by replacing old_text with new_text. Args: file_path (str), old_text (str), new_text (str)"
+        self.args_schema = {"file_path": "str", "old_text": "str", "new_text": "str"}
+
+    def execute(self, file_path: str, old_text: str, new_text: str) -> str:
+        """
+        Read file, replace old_text with new_text, write back.
+        """
+        try:
+            # Read current content
+            p = _abs_path("", file_path)
+            if not os.path.exists(p):
+                return f"ERROR: File not found: {p}"
+            
+            with open(p, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read()
+            
+            # Check if old_text exists
+            if old_text not in content:
+                return f"ERROR: Could not find text to replace:\n{old_text[:100]}..."
+            
+            # Replace
+            new_content = content.replace(old_text, new_text)
+            
+            # Write back
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(new_content)
+            
+            return f"OK: Patched {file_path}. Replaced {len(old_text)} chars with {len(new_text)} chars."
+        except Exception as e:
+            return f"ERROR: {e}"
