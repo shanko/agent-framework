@@ -352,14 +352,20 @@ def handle_request(user_input: str):
         result = crew.kickoff()
         
         # Check if validation failed and bugs were found
-        if language == "Python" and target_file and validation_agent and validation_task and "Bugs Found" in result:
-            print("\n⚠️  Validation found bugs. Creating fix task...")
+        max_validation_retries = 3
+        validation_attempts = 0
+        
+        while (language == "Python" and target_file and validation_agent and validation_task 
+               and "Bugs Found" in result and validation_attempts < max_validation_retries):
+            
+            validation_attempts += 1
+            print(f"\n⚠️  Validation found bugs (attempt {validation_attempts}/{max_validation_retries}). Creating fix task...")
             
             # Extract bug description from validation result
             bug_description = result.split("Bugs Found - ")[-1] if "Bugs Found - " in result else "See validation report"
             
             # Create a fix task for the Developer
-            from vanaras.tools.read_file_tool import ReadFileTool
+            from vanaras.tools.cli_tools import ReadFileTool
             from vanaras.tools.patch_tool import PatchTool
             fix_agent = Agent(
                 role="Senior Python Developer",
@@ -390,8 +396,13 @@ def handle_request(user_input: str):
                 verbose=True
             )
             
-            print("\n🔧 Applying fix...")
+            print(f"\n🔧 Applying fix (attempt {validation_attempts})...")
             result = fix_crew.kickoff()
+        
+        # Check if we hit max retries
+        if validation_attempts >= max_validation_retries and "Bugs Found" in result:
+            print(f"\n⚠️  Max validation retries ({max_validation_retries}) reached. Bugs may still exist.")
+            print("Consider reviewing the code manually or simplifying the task.")
         
         print(f"\n✅ Done!")
         print(result)

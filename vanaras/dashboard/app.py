@@ -41,20 +41,37 @@ def events():
 # Executor for background tasks
 from concurrent.futures import ThreadPoolExecutor
 executor = ThreadPoolExecutor(max_workers=1)
+task_running = False  # Flag to prevent concurrent tasks
 
 @app.route("/api/command", methods=["POST"])
 def command():
     from flask import request, jsonify
     from vanaras.cli.interactive import handle_request
     
+    global task_running
+    
+    # Prevent concurrent tasks
+    if task_running:
+        return jsonify({"error": "A task is already running. Please wait for it to complete."}), 409
+    
     data = request.json
     cmd = data.get("command")
     
     if not cmd:
         return jsonify({"error": "No command provided"}), 400
-        
+    
+    # Mark task as running
+    task_running = True
+    
+    def run_task():
+        global task_running
+        try:
+            handle_request(cmd)
+        finally:
+            task_running = False
+    
     # Run in background
-    executor.submit(handle_request, cmd)
+    executor.submit(run_task)
     
     return jsonify({"status": "Command received", "command": cmd})
 
