@@ -29,14 +29,23 @@ class PlannerAgent:
             )
 
     def plan(self, goal: str, workspace: str = "default") -> dict:
+        from vanaras.core.logger import logger
+        
+        # Log start
+        logger.log("AGENT_START", {"role": "Manager", "task": f"Planning: {goal}"})
+        
         messages = [
             {"role": "system", "content": self.system_prompt},
             {"role": "user", "content": f"Goal: {goal}\nWorkspace: {workspace}"}
         ]
         
+        # Log thought
+        logger.log("AGENT_THOUGHT", {"role": "Manager", "thought": "Decomposing goal into tasks..."})
+        
         response = ask_llm(messages)
         
         if "error" in response:
+            logger.log("AGENT_END", {"role": "Manager", "task": "Planning Failed"})
             return {"goal": goal, "steps": [], "error": response["error"]}
             
         # Extract content from Ollama response
@@ -55,15 +64,19 @@ class PlannerAgent:
                 try:
                     plan_data = json.loads(match.group(0))
                 except:
+                    logger.log("AGENT_END", {"role": "Manager", "task": "Planning Failed"})
                     return {"goal": goal, "tasks": [], "error": "Failed to parse JSON from LLM"}
             else:
+                logger.log("AGENT_END", {"role": "Manager", "task": "Planning Failed"})
                 return {"goal": goal, "tasks": [], "error": "No JSON found in LLM response"}
                 
         # Expecting {"tasks": [{"description": "...", "expected_output": "...", "assigned_agent": "..."}]}
         tasks = plan_data.get("tasks", [])
         
         # Log plan creation
-        from vanaras.core.logger import logger
         logger.log("PLAN_CREATED", {"goal": goal, "tasks": tasks})
+        
+        # Log end
+        logger.log("AGENT_END", {"role": "Manager", "task": "Planning Complete"})
         
         return {"goal": goal, "tasks": tasks}
