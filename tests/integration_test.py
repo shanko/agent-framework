@@ -342,6 +342,48 @@ class IntegrationTestSuite:
             self.log_test("Resource Limits", False, str(e))
             return False
     
+    def test_tool_registry(self):
+        """Test 11: Tool Registry system."""
+        print("\n" + "=" * 60)
+        print("TEST 11: Tool Registry")
+        print("=" * 60)
+        
+        try:
+            from vanaras.tools.registry import registry, ToolCategory
+            
+            # Check tools are registered
+            assert registry.get_tool_count() >= 4, "Expected at least 4 tools registered"
+            
+            # Check specific tools
+            write_file = registry.get("write_file")
+            assert write_file is not None, "write_file not registered"
+            assert write_file.destructive == True, "write_file should be destructive"
+            
+            read_file = registry.get("read_file")
+            assert read_file is not None, "read_file not registered"
+            assert read_file.destructive == False, "read_file should not be destructive"
+            
+            # Test search
+            results = registry.search("file")
+            assert len(results) > 0, "Search returned no results"
+            
+            # Test categories
+            file_tools = registry.list_tools(category=ToolCategory.FILE)
+            assert len(file_tools) >= 3, "Expected at least 3 FILE tools"
+            
+            # Test argument validation
+            try:
+                registry.execute("write_file", path="test.txt")  # Missing content
+                assert False, "Should have raised ValueError"
+            except ValueError as e:
+                assert "Missing required argument" in str(e)
+            
+            self.log_test("Tool Registry", True)
+            return True
+        except Exception as e:
+            self.log_test("Tool Registry", False, str(e))
+            return False
+    
     def run_all_tests(self):
         """Run all integration tests."""
         print("\n" + "🧪 VANARAS INTEGRATION TEST SUITE")
@@ -360,6 +402,7 @@ class IntegrationTestSuite:
             self.test_llm_retry_logic,
             self.test_logger_events,
             self.test_resource_limits,
+            self.test_tool_registry,
         ]
         
         for test in tests:
