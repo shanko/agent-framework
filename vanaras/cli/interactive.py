@@ -64,17 +64,17 @@ def classify_intent(user_input: str) -> IntentType:
     """
     lower_input = user_input.lower()
     
-    # Create intent
-    if any(word in lower_input for word in ["create", "make", "generate", "build", "write"]):
-        return "CREATE"
-    
-    # Fix intent
+    # Fix intent (Prioritize this! If user says "fix create_user.py", it's a FIX)
     if any(word in lower_input for word in ["fix", "bug", "repair", "patch", "broken"]):
         return "FIX"
     
     # Analyze intent
     if any(word in lower_input for word in ["analyze", "review", "audit", "check", "inspect"]):
         return "ANALYZE"
+    
+    # Create intent
+    if any(word in lower_input for word in ["create", "make", "generate", "build", "write"]):
+        return "CREATE"
     
     # Default to create for now
     return "CREATE"
