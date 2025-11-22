@@ -121,6 +121,21 @@
         </div>
     </main>
 
+    <!-- Footer Input -->
+    <footer class="h-16 border-t border-slate-700 bg-slate-900/50 backdrop-blur-md flex items-center px-6 gap-4">
+        <div class="flex-1 relative">
+            <input type="text" id="command-input"
+                class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
+                placeholder="Type a command (e.g., 'create a snake game')..."
+                onkeydown="if(event.key === 'Enter') sendCommand()">
+            <div class="absolute right-3 top-2.5 text-xs text-slate-500">⏎ to send</div>
+        </div>
+        <button onclick="sendCommand()"
+            class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+            Run
+        </button>
+    </footer>
+
     <script>
         const agentGrid = document.getElementById('agent-grid');
         const taskList = document.getElementById('task-list');
@@ -162,7 +177,7 @@
             } else if (data.event === "TASK_START") {
                 addTask(data.data.description);
                 // Also update the agent assigned to this task if we knew who it was
-                 if (data.data.agent) {
+                if (data.data.agent) {
                     updateAgent(data.data.agent, "Working", data.data.description);
                 }
             } else if (data.event === "PLAN_CREATED") {
@@ -254,6 +269,41 @@
 
         function clearLogs() {
             logFeed.innerHTML = '';
+        }
+
+        function sendCommand() {
+            const input = document.getElementById('command-input');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+
+            // Optimistic UI update
+            addLog({ event: "USER_COMMAND", data: {} }); // Placeholder log
+            // Actually we can just let the server log it if we want, but let's show it immediately
+            const div = document.createElement('div');
+            const time = new Date().toLocaleTimeString().split(' ')[0];
+            div.className = `flex gap-2 text-sky-400 hover:bg-white/5 p-1 rounded`;
+            div.innerHTML = `<span class="opacity-50">[${time}]</span> <span class="font-bold">USER: ${cmd}</span>`;
+            logFeed.prepend(div);
+
+            input.value = '';
+            input.disabled = true;
+
+            fetch('/api/command', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ command: cmd })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    console.log("Command sent:", data);
+                    input.disabled = false;
+                    input.focus();
+                })
+                .catch(err => {
+                    console.error("Error:", err);
+                    input.disabled = false;
+                    addLog({ event: "ERROR", data: { message: "Failed to send command" } });
+                });
         }
 
         // Start
