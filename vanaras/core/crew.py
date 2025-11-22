@@ -6,6 +6,7 @@ from vanaras.core.task import Task
 class Process(Enum):
     SEQUENTIAL = "sequential"
     HIERARCHICAL = "hierarchical"
+    DAG = "dag"
 
 class Crew:
     def __init__(
@@ -45,6 +46,8 @@ class Crew:
             result = self._execute_sequential()
         elif self.process == Process.HIERARCHICAL:
             result = self._execute_hierarchical()
+        elif self.process == Process.DAG:
+            result = self._execute_dag()
         else:
             raise NotImplementedError(f"Process {self.process} not implemented yet.")
         
@@ -61,6 +64,35 @@ class Crew:
         print(f"\n📈 Execution Summary: {summary['duration']} | Tokens: {summary['tokens']:,} | Tools: {summary['tools_used']} | Errors: {summary['errors']}")
         
         return result
+
+    def _execute_dag(self) -> str:
+        """Execute tasks using DAG with parallel execution."""
+        from vanaras.core.dag_executor import DAGExecutor
+        from vanaras.core.logger import logger
+        import json
+        
+        logger.log("CREW_START", {"process": "dag", "tasks": len(self.tasks)})
+        
+        if self.verbose:
+            print(f"\n[Crew] Executing {len(self.tasks)} tasks using DAG (parallel) execution...")
+        
+        # Create DAG executor
+        executor = DAGExecutor(
+            tasks=self.tasks,
+            max_parallel=3,  # TODO: Make configurable
+            metrics_collector=self.metrics
+        )
+        
+        # Execute
+        summary = executor.execute()
+        
+        logger.log("CREW_END", {"process": "dag", "summary": summary})
+        
+        if self.verbose:
+            print(f"\n[Crew] DAG execution complete: {summary['completed']}/{summary['total']} tasks completed")
+        
+        # Return combined results
+        return summary.get("summary", json.dumps(summary, indent=2))
 
     def _execute_hierarchical(self) -> str:
         from vanaras.core.logger import logger

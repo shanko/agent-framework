@@ -11,6 +11,7 @@ vanaras/cli.py
 vanaras/config.py
 vanaras/cli/__init__.py
 vanaras/cli/interactive.py
+vanaras/cli/main.py
 vanaras/dashboard/templates/index.html
 vanaras/llm/__init__.py
 vanaras/llm/embedder.py
@@ -19,6 +20,7 @@ vanaras/tools/__init__.py
 vanaras/tools/adapter.py
 vanaras/tools/ast_engine.py
 vanaras/tools/builtin_tools.py
+vanaras/tools/cli_tools.py
 vanaras/tools/executor.py
 vanaras/tools/patch_engine.py
 vanaras_agent_framework.egg-info/PKG-INFO
