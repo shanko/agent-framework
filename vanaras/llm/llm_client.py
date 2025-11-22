@@ -4,11 +4,12 @@ import json
 from vanaras.config import LLM_URL, LLM_MODEL
 
 
-def ask_llm(messages, tools=None, stream=False, max_retries=3):
+def ask_llm(messages, tools=None, stream=False, max_retries=3, metrics_collector=None):
     """
     Generic LLM wrapper for Ollama with tool-calling support for Llama 3.1.
     If stream=True, returns a generator yielding chunks of content.
     Includes retry logic with exponential backoff for resilience.
+    Tracks token usage if metrics_collector is provided.
     """
     import time
 
@@ -33,6 +34,12 @@ def ask_llm(messages, tools=None, stream=False, max_retries=3):
                 data = r.json()
             except Exception:
                 return {"error": f"Invalid JSON from LLM. Raw response: {r.text[:200]}..."}
+
+            # Track tokens if metrics collector is provided
+            if metrics_collector and "prompt_eval_count" in data and "eval_count" in data:
+                input_tokens = data.get("prompt_eval_count", 0)
+                output_tokens = data.get("eval_count", 0)
+                metrics_collector.track_llm_call(input_tokens, output_tokens)
 
             return data
             
