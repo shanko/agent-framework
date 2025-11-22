@@ -124,50 +124,7 @@ def extract_project_name(user_input: str) -> str:
 
 
 
-class ReadFileTool:
-    def __init__(self):
-        self.name = "read_file"
-        self.description = "Read the contents of a file. Args: path (str)"
-        # Add 'query' to allow raw string input (e.g. Action Input: sandbox/file.py)
-        self.args_schema = {"path": "str", "query": "str"}
-    
-    def execute(self, path: str = None, query: str = None) -> str:
-        # Support both path (JSON) and query (raw string)
-        target_path = path or query
-        if not target_path:
-            return "Error: No path provided"
-        
-        from vanaras.tools.builtin_tools import tool_read_file
-        return tool_read_file(target_path)
-
-class RunScriptTool:
-    def __init__(self):
-        self.name = "run_script"
-        self.description = "Run a python script to check for errors. Args: path (str)"
-        self.args_schema = {"path": "str", "query": "str"}
-    
-    def execute(self, path: str = None, query: str = None) -> str:
-        target_path = path or query
-        if not target_path:
-            return "Error: No path provided"
-            
-        import subprocess
-        try:
-            # Run with timeout to prevent hanging
-            result = subprocess.run(
-                [sys.executable, target_path], 
-                capture_output=True, 
-                text=True, 
-                timeout=15
-            )
-            output = f"Exit Code: {result.returncode}\n"
-            if result.stdout: output += f"STDOUT:\n{result.stdout}\n"
-            if result.stderr: output += f"STDERR:\n{result.stderr}\n"
-            return output
-        except subprocess.TimeoutExpired:
-            return "Error: Script execution timed out (15s limit)"
-        except Exception as e:
-            return f"Error running script: {str(e)}"
+from vanaras.tools.cli_tools import ReadFileTool, RunScriptTool
 
 def create_agent_for_intent(intent: IntentType, language: str = "Python") -> Agent:
     """
@@ -303,24 +260,8 @@ def handle_request(user_input: str):
         target_file = file_path
         
     if target_file:
-        # Add ListDirTool so critic can find files if name is wrong
-        from vanaras.tools.builtin_tools import tool_list_dir
-        
-        class ListDirTool:
-            def __init__(self):
-                self.name = "list_dir"
-                self.description = "List files in a directory. Args: path (str)"
-                self.args_schema = {"path": "str", "query": "str"}
-            def execute(self, path: str = None, query: str = None):
-                return tool_list_dir(path or query or ".")
-
-        critic_agent = Agent(
-            role="Senior Tech Lead",
-            goal="Review code for security, quality, and best practices.",
-            backstory="You are a cynical, hard-to-please Tech Lead. You look for security flaws, bad patterns, and missing documentation.",
-            tools=[ReadFileTool(), FileTool(), ListDirTool()],
-            verbose=True
-        )
+        from vanaras.agents.critic import CriticAgent
+        critic_agent = CriticAgent(verbose=True)
         
         critic_task = Task(
             description=(
@@ -342,14 +283,8 @@ def handle_request(user_input: str):
     
     # Add Validation Agent if language is Python
     if language == "Python":
-        # Create validation agent
-        validation_agent = Agent(
-            role="Senior QA Engineer",
-            goal="Rigorously test the code to ensure it runs without errors and meets requirements.",
-            backstory="You are a meticulous QA engineer who checks every detail. You run the code and verify it works.",
-            tools=[RunScriptTool(), ReadFileTool(), FileTool()],
-            verbose=True
-        )
+        from vanaras.agents.validator import ValidationAgent
+        validation_agent = ValidationAgent(verbose=True)
             
         if target_file:
             validation_task = Task(
