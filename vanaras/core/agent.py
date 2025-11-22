@@ -121,7 +121,8 @@ class Agent:
                      return err
                 
                 content = ""
-                print("\r", end="") # Clear "Thinking..."
+                # Clear "Thinking..." line completely
+                print("\r" + " " * 30 + "\r", end="", flush=True)
                 
                 for line in response_stream:
                     if line:
