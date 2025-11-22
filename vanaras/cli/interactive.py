@@ -108,7 +108,8 @@ def extract_project_name(user_input: str) -> str:
             meaningful_words.append(clean_word)
     
     if meaningful_words:
-        return "_".join(meaningful_words)
+        name = "_".join(meaningful_words)
+        return name.lstrip('_')
     
     # Fallback
     return "generated_script"
@@ -119,24 +120,34 @@ class ReadFileTool:
     def __init__(self):
         self.name = "read_file"
         self.description = "Read the contents of a file. Args: path (str)"
-        self.args_schema = {"path": "str"}
+        # Add 'query' to allow raw string input (e.g. Action Input: sandbox/file.py)
+        self.args_schema = {"path": "str", "query": "str"}
     
-    def execute(self, path: str) -> str:
+    def execute(self, path: str = None, query: str = None) -> str:
+        # Support both path (JSON) and query (raw string)
+        target_path = path or query
+        if not target_path:
+            return "Error: No path provided"
+        
         from vanaras.tools.builtin_tools import tool_read_file
-        return tool_read_file(path)
+        return tool_read_file(target_path)
 
 class RunScriptTool:
     def __init__(self):
         self.name = "run_script"
         self.description = "Run a python script to check for errors. Args: path (str)"
-        self.args_schema = {"path": "str"}
+        self.args_schema = {"path": "str", "query": "str"}
     
-    def execute(self, path: str) -> str:
+    def execute(self, path: str = None, query: str = None) -> str:
+        target_path = path or query
+        if not target_path:
+            return "Error: No path provided"
+            
         import subprocess
         try:
             # Run with timeout to prevent hanging
             result = subprocess.run(
-                [sys.executable, path], 
+                [sys.executable, target_path], 
                 capture_output=True, 
                 text=True, 
                 timeout=15
@@ -284,11 +295,22 @@ def handle_request(user_input: str):
         target_file = file_path
         
     if target_file:
+        # Add ListDirTool so critic can find files if name is wrong
+        from vanaras.tools.builtin_tools import tool_list_dir
+        
+        class ListDirTool:
+            def __init__(self):
+                self.name = "list_dir"
+                self.description = "List files in a directory. Args: path (str)"
+                self.args_schema = {"path": "str", "query": "str"}
+            def execute(self, path: str = None, query: str = None):
+                return tool_list_dir(path or query or ".")
+
         critic_agent = Agent(
             role="Senior Tech Lead",
             goal="Review code for security, quality, and best practices.",
             backstory="You are a cynical, hard-to-please Tech Lead. You look for security flaws, bad patterns, and missing documentation.",
-            tools=[ReadFileTool(), FileTool()],
+            tools=[ReadFileTool(), FileTool(), ListDirTool()],
             verbose=True
         )
         
@@ -296,6 +318,7 @@ def handle_request(user_input: str):
             description=(
                 f"Review the file '{target_file}':\n"
                 f"1. Read the file using read_file tool.\n"
+                f"   (If read fails, use list_dir('sandbox') to find the correct filename)\n"
                 f"2. Check for SECURITY risks (hardcoded keys, injection vulnerabilities).\n"
                 f"3. Check for CODE QUALITY (variable names, comments, structure).\n"
                 f"4. Check for BEST PRACTICES (error handling, modularity).\n"
