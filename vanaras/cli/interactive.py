@@ -183,29 +183,59 @@ def handle_request(user_input: str):
     
     # Create agent for the detected language
     agent = create_agent_for_intent(intent, language)
+    tasks = []
     
     # Build task description based on intent
     if intent == "CREATE":
         project_name = extract_project_name(user_input)
         filename = project_name.replace(' ', '_') + file_ext
         
-        task_description = (
-            f"Create a complete, functional {language} program for: {project_name}\n"
-            f"Requirements:\n"
-            f"- Save to 'sandbox/{filename}'\n"
-            f"- Include proper documentation and comments\n"
-            f"- Make it runnable/compilable immediately\n"
-            f"- Use standard libraries when possible\n"
-            f"\n⚠️ CRITICAL RULES:\n"
-            f"1. You MUST write the COMPLETE, FULL working code\n"
-            f"2. NEVER write placeholders like 'paste the code above', 'see above', 'code here', etc.\n"
-            f"3. NEVER reference other parts - write everything in one complete file\n"
-            f"4. If the code is long, that's fine - write it all out\n"
-            f"5. Use write_file with the entire code as the 'content' argument\n"
-        )
-        expected_output = f"Confirmation that the file was created successfully."
+        # Use Planner to decompose the goal
+        from vanaras.core.planner_agent import PlannerAgent
+        planner = PlannerAgent()
+        print(f"🤔 Planning tasks for '{project_name}'...")
         
-    elif intent == "FIX":
+        plan = planner.plan(user_input)
+        planned_tasks = plan.get("tasks", [])
+        
+        if planned_tasks:
+            print(f"📋 Plan created with {len(planned_tasks)} steps:")
+            for i, t in enumerate(planned_tasks):
+                print(f"  {i+1}. {t.get('description')}")
+            
+            # Create tasks from plan
+            for t in planned_tasks:
+                task = Task(
+                    description=f"{t.get('description')}\n(Context: Project '{project_name}', File '{filename}')",
+                    expected_output=t.get("expected_output", "Task completed"),
+                    agent=agent
+                )
+                tasks.append(task)
+        else:
+            # Fallback to single task if planning fails
+            print("⚠️ Planning failed, falling back to single task.")
+            task_description = (
+                f"Create a complete, functional {language} program for: {project_name}\n"
+                f"Requirements:\n"
+                f"- Save to 'sandbox/{filename}'\n"
+                f"- Include proper documentation and comments\n"
+                f"- Make it runnable/compilable immediately\n"
+                f"- Use standard libraries when possible\n"
+                f"\n⚠️ CRITICAL RULES:\n"
+                f"1. You MUST write the COMPLETE, FULL working code\n"
+                f"2. NEVER write placeholders like 'paste the code above', 'see above', 'code here', etc.\n"
+                f"3. NEVER reference other parts - write everything in one complete file\n"
+                f"4. If the code is long, that's fine - write it all out\n"
+                f"5. Use write_file with the entire code as the 'content' argument\n"
+            )
+            expected_output = f"Confirmation that the file was created successfully."
+            
+            task = Task(
+                description=task_description,
+                expected_output=expected_output,
+                agent=agent
+            )
+            tasks.append(task)
         # Extract file path if mentioned
         import re
         file_match = re.search(r'(sandbox/[\w/.]+\.[\w]+)', user_input)
@@ -241,15 +271,20 @@ def handle_request(user_input: str):
         task_description = f"User request: {user_input}\nLanguage context: {language}"
         expected_output = "Analysis results or completed task."
     
-    # Create task
-    task = Task(
-        description=task_description,
-        expected_output=expected_output,
-        agent=agent
-    )
+    # Create task (ONLY for non-CREATE/FIX fallback or if tasks list is empty)
+    # For CREATE, tasks are already populated by Planner.
+    # For FIX, we need to add the fix task.
+    
+    if intent == "FIX" or intent == "ANALYZE" or (intent == "CREATE" and not tasks):
+        task = Task(
+            description=task_description,
+            expected_output=expected_output,
+            agent=agent
+        )
+        tasks.append(task)
     
     agents = [agent]
-    tasks = [task]
+    # tasks list is already populated or appended to above
     
     # Add Critic Agent (Tech Lead Review)
     # Runs for both CREATE and FIX to ensure quality
