@@ -38,6 +38,26 @@ def index():
 def events():
     return Response(stream_with_context(event_stream()), mimetype="text/event-stream")
 
+# Executor for background tasks
+from concurrent.futures import ThreadPoolExecutor
+executor = ThreadPoolExecutor(max_workers=1)
+
+@app.route("/api/command", methods=["POST"])
+def command():
+    from flask import request, jsonify
+    from vanaras.cli.interactive import handle_request
+    
+    data = request.json
+    cmd = data.get("command")
+    
+    if not cmd:
+        return jsonify({"error": "No command provided"}), 400
+        
+    # Run in background
+    executor.submit(handle_request, cmd)
+    
+    return jsonify({"status": "Command received", "command": cmd})
+
 def run_dashboard(port=5001):
     print(f"🚀 Vanaras Dashboard running at http://localhost:{port}")
     app.run(debug=True, port=port, use_reloader=False)
