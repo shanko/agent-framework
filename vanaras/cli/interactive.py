@@ -275,6 +275,40 @@ def handle_request(user_input: str):
     agents = [agent]
     tasks = [task]
     
+    # Add Critic Agent (Tech Lead Review)
+    # Runs for both CREATE and FIX to ensure quality
+    target_file = None
+    if intent == "CREATE":
+        target_file = f"sandbox/{filename}"
+    elif intent == "FIX" and 'file_path' in locals():
+        target_file = file_path
+        
+    if target_file:
+        critic_agent = Agent(
+            role="Senior Tech Lead",
+            goal="Review code for security, quality, and best practices.",
+            backstory="You are a cynical, hard-to-please Tech Lead. You look for security flaws, bad patterns, and missing documentation.",
+            tools=[ReadFileTool(), FileTool()],
+            verbose=True
+        )
+        
+        critic_task = Task(
+            description=(
+                f"Review the file '{target_file}':\n"
+                f"1. Read the file using read_file tool.\n"
+                f"2. Check for SECURITY risks (hardcoded keys, injection vulnerabilities).\n"
+                f"3. Check for CODE QUALITY (variable names, comments, structure).\n"
+                f"4. Check for BEST PRACTICES (error handling, modularity).\n"
+                f"5. Write a short review report to 'sandbox/review.md'.\n"
+                f"6. If critical issues are found, highlight them clearly.\n"
+            ),
+            expected_output="A code review report saved to sandbox/review.md",
+            agent=critic_agent
+        )
+        
+        agents.append(critic_agent)
+        tasks.append(critic_task)
+    
     # Add Validation Agent if language is Python
     if language == "Python":
         # Create validation agent
@@ -285,13 +319,6 @@ def handle_request(user_input: str):
             tools=[RunScriptTool(), ReadFileTool(), FileTool()],
             verbose=True
         )
-        
-        # Determine file path to validate
-        target_file = None
-        if intent == "CREATE":
-            target_file = f"sandbox/{filename}"
-        elif intent == "FIX" and 'file_path' in locals():
-            target_file = file_path
             
         if target_file:
             validation_task = Task(
