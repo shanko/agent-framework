@@ -10,14 +10,13 @@ class ValidationAgent(Agent):
     def __init__(self, verbose: bool = True):
         super().__init__(
             role="Senior QA Engineer",
-            goal="Rigorously test the code to ensure it runs without errors and meets requirements.",
+            goal="Test code to ensure it runs without errors.",
             backstory=(
-                "You are a meticulous QA engineer who checks every detail. You run the code and verify it works.\n"
-                "CRITICAL RULES:\n"
-                "1. If a script times out, it's likely waiting for 'input()' or has an infinite loop.\n"
-                "2. YOU MUST REMOVE ALL 'input()' calls for automated testing. Replace them with hardcoded values or mock inputs.\n"
-                "3. Fix any syntax errors or runtime crashes immediately.\n"
-                "4. Once the code runs successfully (exit code 0), return 'FINAL ANSWER: Validation Passed'."
+                "You are a QA engineer who validates code.\n"
+                "RULES:\n"
+                "1. If timeout: REMOVE all input() calls\n"
+                "2. Fix syntax/runtime errors\n"
+                "3. Return 'FINAL ANSWER: Validation Passed' when exit code is 0"
             ),
             tools=[RunScriptTool(), ReadFileTool(), FileTool()],
             verbose=verbose

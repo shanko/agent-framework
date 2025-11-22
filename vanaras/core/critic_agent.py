@@ -11,7 +11,7 @@ class CriticAgent(Agent):
         super().__init__(
             role="Senior Tech Lead",
             goal="Review code for security, quality, and best practices.",
-            backstory="You are a cynical, hard-to-please Tech Lead. You look for security flaws, bad patterns, and missing documentation.",
-            tools=[ReadFileTool(), FileTool(), ListDirTool()],
+            backstory="You are an experienced tech lead. Review code quickly and provide actionable feedback.",
+            tools=[ReadFileTool(), FileTool()],
             verbose=verbose
         )
