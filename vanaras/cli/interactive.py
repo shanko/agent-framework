@@ -129,11 +129,23 @@ def create_agent_for_intent(intent: IntentType, language: str = "Python") -> Age
         )
     
     elif intent == "FIX":
+        # Create a ReadFileTool for reading before patching
+        from vanaras.tools.builtin_tools import tool_read_file
+        
+        class ReadFileTool:
+            def __init__(self):
+                self.name = "read_file"
+                self.description = "Read the contents of a file. Args: path (str)"
+                self.args_schema = {"path": "str"}
+            
+            def execute(self, path: str) -> str:
+                return tool_read_file(path)
+        
         return Agent(
             role=f"Senior {language} Bug Fixer",
             goal="Identify and fix bugs efficiently using minimal changes.",
             backstory=f"You are an expert at debugging {language} code and creating precise patches.",
-            tools=[PatchTool(), FileTool()],
+            tools=[ReadFileTool(), PatchTool(), FileTool()],
             verbose=False
         )
     
@@ -190,11 +202,29 @@ def handle_request(user_input: str):
         expected_output = f"Confirmation that the file was created successfully."
         
     elif intent == "FIX":
-        task_description = (
-            f"User request: {user_input}\n"
-            f"Language: {language}\n"
-            f"Analyze the issue, identify the bug, and fix it using apply_patch or write_file."
-        )
+        # Extract file path if mentioned
+        import re
+        file_match = re.search(r'(sandbox/[\w/.]+\.[\w]+)', user_input)
+        
+        if file_match:
+            file_path = file_match.group(1)
+            task_description = (
+                f"User request: {user_input}\n"
+                f"File to fix: {file_path}\n"
+                f"Language: {language}\n"
+                f"\nSteps:\n"
+                f"1. Read the file '{file_path}' to understand the current code\n"
+                f"2. Identify the issue/bug\n"
+                f"3. Use apply_patch to fix it (preferred) OR write_file to overwrite if major changes needed\n"
+                f"4. Explain what was fixed\n"
+            )
+        else:
+            task_description = (
+                f"User request: {user_input}\n"
+                f"Language: {language}\n"
+                f"Analyze the issue, identify the bug, and fix it using apply_patch or write_file."
+            )
+        
         expected_output = "Confirmation that the bug is fixed."
         
     else:  # ANALYZE or UNKNOWN
