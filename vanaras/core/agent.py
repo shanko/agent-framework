@@ -113,6 +113,11 @@ class Agent:
             # Use streaming if verbose to show progress in real-time
             if self.verbose:
                 print(f"[{self.role}] Step {iterations}/{max_iterations}: Thinking...", end="", flush=True)
+                
+                # Log thought start
+                from vanaras.core.logger import logger
+                logger.log("AGENT_THOUGHT", {"role": self.role, "step": iterations, "thought": "Thinking..."})
+                
                 response_stream = ask_llm(messages, stream=True)
                 
                 if isinstance(response_stream, dict) and "error" in response_stream:

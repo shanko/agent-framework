@@ -1,31 +1,35 @@
+
 import json
 import time
 import os
 from typing import Any, Dict
 
-LOG_FILE = "vanaras_events.jsonl"
+EVENTS_FILE = "vanaras_events.jsonl"
 
-class EventLogger:
-    _instance = None
-
-    def __new__(cls):
-        if cls._instance is None:
-            cls._instance = super(EventLogger, cls).__new__(cls)
-            cls._instance._init()
-        return cls._instance
-
-    def _init(self):
-        # Clear log file on start
-        with open(LOG_FILE, "w") as f:
-            f.write("")
-
-    def log(self, event_type: str, data: Dict[str, Any]):
+class Logger:
+    """
+    Logs events to a JSONL file for the dashboard to consume.
+    """
+    
+    @staticmethod
+    def log(event_type: str, data: Dict[str, Any]):
+        """
+        Log an event.
+        Args:
+            event_type: The type of event (e.g., "AGENT_START", "TASK_END")
+            data: The data associated with the event.
+        """
         event = {
             "timestamp": time.time(),
-            "type": event_type,
+            "event": event_type,
             "data": data
         }
-        with open(LOG_FILE, "a") as f:
-            f.write(json.dumps(event) + "\n")
+        
+        try:
+            with open(EVENTS_FILE, "a") as f:
+                f.write(json.dumps(event) + "\n")
+        except Exception as e:
+            # Fail silently to not disrupt execution
+            print(f"[Logger Error] Failed to log event: {e}")
 
-logger = EventLogger()
+logger = Logger()

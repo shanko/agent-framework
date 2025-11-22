@@ -60,4 +60,10 @@ class PlannerAgent:
                 return {"goal": goal, "tasks": [], "error": "No JSON found in LLM response"}
                 
         # Expecting {"tasks": [{"description": "...", "expected_output": "...", "assigned_agent": "..."}]}
-        return {"goal": goal, "tasks": plan_data.get("tasks", [])}
+        tasks = plan_data.get("tasks", [])
+        
+        # Log plan creation
+        from vanaras.core.logger import logger
+        logger.log("PLAN_CREATED", {"goal": goal, "tasks": tasks})
+        
+        return {"goal": goal, "tasks": tasks}
