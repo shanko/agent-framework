@@ -15,7 +15,8 @@ setup(
     ],
     entry_points={
         "console_scripts": [
-            "vanaras=vanaras.cli:main",
+            "vanaras=vanaras.cli.main:main",
+            "vanaras-init=vanaras.cli.interactive:main",
         ],
     },
     include_package_data=True,
