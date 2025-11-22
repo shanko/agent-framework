@@ -42,7 +42,14 @@ class RunScriptTool:
             if result.stderr: output += f"STDERR:\n{result.stderr}\n"
             return output
         except subprocess.TimeoutExpired:
-            return "Error: Script execution timed out (15s limit)"
+            return (
+                "Error: Script execution timed out (15s limit).\n"
+                "POSSIBLE CAUSES:\n"
+                "1. Infinite loop (e.g., 'while True' without break)\n"
+                "2. Waiting for user input (e.g., 'input()') - REMOVE ALL input() CALLS\n"
+                "3. Long running process\n"
+                "ACTION REQUIRED: Check the code for blocking calls or infinite loops and fix them."
+            )
         except Exception as e:
             return f"Error running script: {str(e)}"
 
