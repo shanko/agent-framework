@@ -42,6 +42,7 @@ class PlannerAgent:
         # Extract content from Ollama response
         # Ollama: response["message"]["content"]
         content = response.get("message", {}).get("content", "")
+        print(f"[DEBUG] Planner Raw LLM Response: {content[:200]}...") # Debug print
         
         # Parse JSON from content
         try:

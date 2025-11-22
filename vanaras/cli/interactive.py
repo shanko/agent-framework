@@ -197,6 +197,7 @@ def handle_request(user_input: str):
         
         plan = planner.plan(user_input)
         planned_tasks = plan.get("tasks", [])
+        print(f"[DEBUG] Plan result: {len(planned_tasks)} tasks found. Error: {plan.get('error')}")
         
         if planned_tasks:
             print(f"📋 Plan created with {len(planned_tasks)} steps:")
