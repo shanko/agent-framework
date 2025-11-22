@@ -7,21 +7,24 @@ def main():
     parser = argparse.ArgumentParser(description="Vanaras Agent Framework CLI")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
     
-    # 'run' command
-    run_parser = subparsers.add_parser("run", help="Start the interactive agent session")
+    # Run command
+    run_parser = subparsers.add_parser("run", help="Run a task")
+    run_parser.add_argument("request", nargs="+", help="Task description (e.g., vanaras run create a hello world script)")
     
-    # 'init' command (alias for run in this MVP)
-    init_parser = subparsers.add_parser("init", help="Initialize a new agent project")
-    init_parser.add_argument("name", nargs="?", help="Project name")
+    # Init command
+    init_parser = subparsers.add_parser("init", help="Initialize a new project")
+    init_parser.add_argument("project_name", nargs="?", default="my_project", help="Project name")
     
-    # 'dashboard' command
-    dash_parser = subparsers.add_parser("dashboard", help="Launch the UI Dashboard")
-    dash_parser.add_argument("--port", type=int, default=5001, help="Port to run the dashboard on")
-
+    # Dashboard command
+    subparsers.add_parser("dashboard", help="Start the dashboard")
+    
     args = parser.parse_args()
     
     if args.command == "run":
-        interactive_main()
+        # Join the request parts into a single string
+        request = " ".join(args.request)
+        from vanaras.cli.interactive import handle_request
+        handle_request(request)
     elif args.command == "init":
         # For now, init just starts the interactive session, 
         # but we could add scaffolding logic here later.
