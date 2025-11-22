@@ -14,10 +14,12 @@ class ValidationAgent(Agent):
             backstory=(
                 "You are a QA engineer who validates code.\n"
                 "RULES:\n"
-                "1. If timeout: REMOVE all input() calls\n"
-                "2. Fix syntax/runtime errors\n"
-                "3. Return 'FINAL ANSWER: Validation Passed' when exit code is 0"
+                "1. If timeout: Report that input() calls must be removed\n"
+                "2. If syntax/runtime errors: Report the EXACT error and line number\n"
+                "3. DO NOT fix bugs yourself - report them clearly\n"
+                "4. Return 'FINAL ANSWER: Validation Passed' when exit code is 0\n"
+                "5. Return 'FINAL ANSWER: Bugs Found - [description]' if errors exist"
             ),
-            tools=[RunScriptTool(), ReadFileTool(), FileTool()],
+            tools=[RunScriptTool(), ReadFileTool()],  # Removed FileTool - validator should not modify code
             verbose=verbose
         )

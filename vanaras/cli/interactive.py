@@ -350,8 +350,52 @@ def handle_request(user_input: str):
     print(f"✨ Working on it ({language})...")
     try:
         result = crew.kickoff()
+        
+        # Check if validation failed and bugs were found
+        if language == "Python" and target_file and validation_agent and validation_task and "Bugs Found" in result:
+            print("\n⚠️  Validation found bugs. Creating fix task...")
+            
+            # Extract bug description from validation result
+            bug_description = result.split("Bugs Found - ")[-1] if "Bugs Found - " in result else "See validation report"
+            
+            # Create a fix task for the Developer
+            from vanaras.tools.read_file_tool import ReadFileTool
+            from vanaras.tools.patch_tool import PatchTool
+            fix_agent = Agent(
+                role="Senior Python Developer",
+                goal="Fix bugs in the code",
+                backstory="You are an expert Python developer who fixes bugs efficiently.",
+                tools=[ReadFileTool(), PatchTool()],
+                verbose=True
+            )
+            
+            fix_task = Task(
+                description=(
+                    f"Fix the bugs in '{target_file}':\n"
+                    f"Bug Report: {bug_description}\n\n"
+                    f"Steps:\n"
+                    f"1. Read the file using read_file\n"
+                    f"2. Identify the exact issue\n"
+                    f"3. Use patch_file to fix it\n"
+                    f"4. Confirm the fix is complete\n"
+                ),
+                expected_output="Bug fix applied successfully",
+                agent=fix_agent
+            )
+            
+            # Re-run validation after fix
+            fix_crew = Crew(
+                agents=[fix_agent, validation_agent],
+                tasks=[fix_task, validation_task],
+                verbose=True
+            )
+            
+            print("\n🔧 Applying fix...")
+            result = fix_crew.kickoff()
+        
         print(f"\n✅ Done!")
-        print(f"\n{result}")
+        print(result)
+        return result
     except Exception as e:
         print(f"\n❌ Error: {e}")
 
