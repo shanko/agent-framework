@@ -27,6 +27,21 @@ class Agent:
             self.memory = []
         self.system_prompt = self._build_system_prompt()
 
+    def _build_system_prompt(self) -> str:
+        """Build the system prompt for the agent."""
+        prompt = f"You are {self.role}.\n"
+        prompt += f"Your goal: {self.goal}\n"
+        prompt += f"Background: {self.backstory}\n\n"
+        
+        if self.tools:
+            prompt += "Available Tools:\n"
+            for tool in self.tools:
+                if hasattr(tool, 'name') and hasattr(tool, 'description'):
+                    prompt += f"- {tool.name}: {tool.description}\n"
+        
+        prompt += "\nYou must think step-by-step and provide your final answer.\n"
+        return prompt
+
     def execute(self, task, expected_output: str = "", max_iterations: int = 10, metrics_collector=None) -> str:
         """
         Execute method - routes to execute_task for compatibility.
