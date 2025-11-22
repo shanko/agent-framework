@@ -82,16 +82,37 @@ def classify_intent(user_input: str) -> IntentType:
 
 def extract_project_name(user_input: str) -> str:
     """
-    Extract what the user wants to create (e.g., "snake game" from "create a snake game")
+    Extract a short, meaningful project name from user input.
     """
-    # Simple extraction - take words after create/make/etc
     lower_input = user_input.lower()
     
-    for trigger in ["create a ", "create ", "make a ", "make ", "build a ", "build ", "generate a ", "generate "]:
-        if trigger in lower_input:
-            return lower_input.split(trigger, 1)[1].strip()
+    # Remove common trigger words
+    for trigger in ["create a ", "create me a ", "create ", "make a ", "make me a ", "make ", 
+                    "build a ", "build me a ", "build ", "generate a ", "generate me a ", "generate ",
+                    "write a ", "write me a ", "write "]:
+        if lower_input.startswith(trigger):
+            lower_input = lower_input[len(trigger):].strip()
+            break
     
-    return user_input.strip()
+    # Extract key words (limit to first few meaningful words)
+    words = lower_input.split()
+    
+    # Filter out common words and take first 3-4 meaningful words
+    meaningful_words = []
+    skip_words = {"that", "will", "which", "should", "be", "able", "to", "for", "with", "the", 
+                  "a", "an", "in", "on", "at", "from", "using", "use", "python", "script"}
+    
+    for word in words:
+        clean_word = word.strip(".,!?;:")
+        if clean_word and clean_word not in skip_words and len(meaningful_words) < 4:
+            meaningful_words.append(clean_word)
+    
+    if meaningful_words:
+        return "_".join(meaningful_words)
+    
+    # Fallback
+    return "generated_script"
+
 
 
 def create_agent_for_intent(intent: IntentType, language: str = "Python") -> Agent:
@@ -159,7 +180,12 @@ def handle_request(user_input: str):
             f"- Include proper documentation and comments\n"
             f"- Make it runnable/compilable immediately\n"
             f"- Use standard libraries when possible\n"
-            f"IMPORTANT: Use write_file tool with the COMPLETE code."
+            f"\n⚠️ CRITICAL RULES:\n"
+            f"1. You MUST write the COMPLETE, FULL working code\n"
+            f"2. NEVER write placeholders like 'paste the code above', 'see above', 'code here', etc.\n"
+            f"3. NEVER reference other parts - write everything in one complete file\n"
+            f"4. If the code is long, that's fine - write it all out\n"
+            f"5. Use write_file with the entire code as the 'content' argument\n"
         )
         expected_output = f"Confirmation that the file was created successfully."
         
