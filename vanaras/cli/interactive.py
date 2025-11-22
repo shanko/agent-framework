@@ -102,11 +102,19 @@ def extract_project_name(user_input: str) -> str:
     skip_words = {"that", "will", "which", "should", "be", "able", "to", "for", "with", "the", 
                   "a", "an", "in", "on", "at", "from", "using", "use", "python", "script"}
     
+    # First pass: Filter out common words
     for word in words:
         clean_word = word.strip(".,!?;:")
         if clean_word and clean_word not in skip_words and len(meaningful_words) < 4:
             meaningful_words.append(clean_word)
     
+    # Second pass: If nothing found, use the skipped words (e.g. "python script")
+    if not meaningful_words:
+        for word in words:
+            clean_word = word.strip(".,!?;:")
+            if clean_word and len(meaningful_words) < 4:
+                meaningful_words.append(clean_word)
+
     if meaningful_words:
         name = "_".join(meaningful_words)
         return name.lstrip('_')
