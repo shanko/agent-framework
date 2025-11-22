@@ -70,6 +70,10 @@ class Agent:
                 "3. The 'content' argument MUST contain the COMPLETE, FULL file content\n"
                 "4. NEVER use phrases like 'the code above', 'the complete code', 'see above', or any other placeholder\n"
                 "5. If you cannot provide the full code in one call, break it into multiple steps or provide an error\n"
+                "\nEXAMPLE write_file usage:\n"
+                "Action: write_file\n"
+                "Action Input: {\"path\": \"sandbox/example.py\", \"content\": \"import os\\n\\ndef main():\\n    print('Hello')\\n\\nif __name__ == '__main__':\\n    main()\"}\n"
+                "\n⚠️ DO NOT EXPLAIN what you're doing in Action Input - ONLY provide the JSON!\n"
             )
 
         system_message += (
