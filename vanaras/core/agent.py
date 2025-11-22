@@ -144,7 +144,7 @@ class Agent:
                 print() # Newline after stream
                 
             else:
-                response = ask_llm(messages)
+                response = ask_llm(messages, metrics_collector=metrics_collector)
                 
                 if "error" in response:
                     err = f"Error: {response['error']}"

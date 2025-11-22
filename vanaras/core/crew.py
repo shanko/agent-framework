@@ -29,17 +29,38 @@ class Crew:
         self.process = process
         self.manager_agent = manager_agent
         self.verbose = verbose
+        
+        # Initialize metrics collector
+        from vanaras.core.metrics import MetricsCollector
+        self.metrics = MetricsCollector()
 
     def kickoff(self) -> str:
         """
         Starts the execution of the crew.
         """
+        import time
+        start_time = time.time()
+        
         if self.process == Process.SEQUENTIAL:
-            return self._execute_sequential()
+            result = self._execute_sequential()
         elif self.process == Process.HIERARCHICAL:
-            return self._execute_hierarchical()
+            result = self._execute_hierarchical()
         else:
             raise NotImplementedError(f"Process {self.process} not implemented yet.")
+        
+        # Finalize metrics and save report
+        self.metrics.finalize()
+        try:
+            report_path = self.metrics.save_report("metrics_report.md")
+            print(f"\n📊 Metrics report saved to: {report_path}")
+        except Exception as e:
+            print(f"\n⚠️  Could not save metrics report: {e}")
+        
+        # Print summary
+        summary = self.metrics.get_summary()
+        print(f"\n📈 Execution Summary: {summary['duration']} | Tokens: {summary['tokens']:,} | Tools: {summary['tools_used']} | Errors: {summary['errors']}")
+        
+        return result
 
     def _execute_hierarchical(self) -> str:
         from vanaras.core.logger import logger
