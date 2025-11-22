@@ -384,6 +384,44 @@ class IntegrationTestSuite:
             self.log_test("Tool Registry", False, str(e))
             return False
     
+    def test_project_loader(self):
+        """Test 12: Project Loader."""
+        print("\n" + "=" * 60)
+        print("TEST 12: Project Loader")
+        print("=" * 60)
+        
+        try:
+            from vanaras.analysis.project_loader import ProjectLoader
+            from vanaras.analysis.metadata_parser import MetadataParser
+            import os
+            
+            # Test with simple_project fixture
+            fixtures_dir = os.path.join(os.path.dirname(__file__), "fixtures", "simple_project")
+            
+            # Test ProjectLoader
+            loader = ProjectLoader(fixtures_dir)
+            assert loader.root_path == os.path.abspath(fixtures_dir)
+            
+            files = loader.discover_files(extensions=['.py'])
+            assert len(files) >= 3, "Should find at least 3 Python files"
+            
+            languages = loader.get_languages()
+            assert 'Python' in languages, "Should detect Python"
+            
+            # Test MetadataParser
+            parser = MetadataParser(fixtures_dir)
+            name = parser.get_project_name()
+            assert name == 'simple-project', f"Expected 'simple-project', got '{name}'"
+            
+            deps = parser.get_dependencies()
+            assert 'requests' in deps, "Should find requests dependency"
+            
+            self.log_test("Project Loader", True)
+            return True
+        except Exception as e:
+            self.log_test("Project Loader", False, str(e))
+            return False
+    
     def run_all_tests(self):
         """Run all integration tests."""
         print("\n" + "🧪 VANARAS INTEGRATION TEST SUITE")
@@ -403,6 +441,7 @@ class IntegrationTestSuite:
             self.test_logger_events,
             self.test_resource_limits,
             self.test_tool_registry,
+            self.test_project_loader,
         ]
         
         for test in tests:
