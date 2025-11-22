@@ -24,9 +24,27 @@ class Agent:
 
         if memory:
             from vanaras.core.memory_agent import MemoryAgent
-            self.memory = MemoryAgent()
+            self.memory = []
+        self.system_prompt = self._build_system_prompt()
 
-    def execute_task(self, task: Task, context: str = None) -> str:
+    def execute(self, task, expected_output: str = "", max_iterations: int = 10, metrics_collector=None) -> str:
+        """
+        Execute method - routes to execute_task for compatibility.
+        Can accept either a Task object or a string description.
+        """
+        from vanaras.core.task import Task
+        
+        # If task is a string, create a Task object
+        if isinstance(task, str):
+            task_obj = Task(description=task, expected_output=expected_output, agent=self)
+            return self.execute_task(task_obj, context="", metrics_collector=metrics_collector)
+        # If task is already a Task object
+        elif isinstance(task, Task):
+            return self.execute_task(task, context="", metrics_collector=metrics_collector)
+        else:
+            return f"Error: Invalid task type: {type(task)}"
+
+    def execute_task(self, task: Task, context: str = None, metrics_collector=None) -> str:
         """
         Executes a task by constructing a persona-based prompt.
         """
