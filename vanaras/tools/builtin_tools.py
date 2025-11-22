@@ -27,15 +27,30 @@ def _abs_path(workspace: str, path: str) -> str:
 
 
 def tool_read_file(path: str) -> str:
+    MAX_FILE_SIZE = 1 * 1024 * 1024  # 1MB limit
+    
     p = _abs_path("", path)
     if not os.path.exists(p):
         return f"ERROR: File not found: {p}"
+    
+    # Check file size
+    file_size = os.path.getsize(p)
+    if file_size > MAX_FILE_SIZE:
+        return f"ERROR: File too large ({file_size / 1024 / 1024:.1f}MB). Max size is 1MB."
+    
     with open(p, "r", encoding="utf-8", errors="ignore") as f:
         return f.read()
 
 
 def tool_write_file(path: str, content: str) -> str:
     import ast
+    
+    MAX_FILE_SIZE = 1 * 1024 * 1024  # 1MB limit
+    
+    # Check content size
+    content_size = len(content.encode('utf-8'))
+    if content_size > MAX_FILE_SIZE:
+        return f"ERROR: Content too large ({content_size / 1024 / 1024:.1f}MB). Max size is 1MB."
     
     p = _abs_path("", path)
     

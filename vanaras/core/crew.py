@@ -16,6 +16,14 @@ class Crew:
         manager_agent: Optional[Agent] = None,
         verbose: bool = False
     ):
+        MAX_TASKS = 10  # Prevent resource exhaustion
+        
+        if len(tasks) > MAX_TASKS:
+            raise ValueError(
+                f"Too many tasks ({len(tasks)}). Maximum is {MAX_TASKS} tasks per crew.\n"
+                f"Consider breaking your request into smaller chunks."
+            )
+        
         self.agents = agents
         self.tasks = tasks
         self.process = process
