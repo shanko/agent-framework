@@ -141,6 +141,7 @@ class Agent:
 
         # ReAct Loop
         iterations = 0
+        max_iterations = 10  # Default max iterations
         
         while iterations < max_iterations:
             iterations += 1
