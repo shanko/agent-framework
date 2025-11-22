@@ -27,23 +27,24 @@ def detect_language(user_input: str) -> tuple[str, str]:
     """
     lower_input = user_input.lower()
     
-    # Check for language keywords
-    if any(word in lower_input for word in ["javascript", "js", "node.js", "nodejs"]):
-        return ("JavaScript", ".js")
-    
-    if any(word in lower_input for word in ["typescript", "ts"]):
-        return ("TypeScript", ".ts")
-    
-    if any(word in lower_input for word in ["golang", "go "]):
-        return ("Go", ".go")
-    
-    if any(word in lower_input for word in ["rust", "rs"]):
-        return ("Rust", ".rs")
-    
-    if any(word in lower_input for word in ["c++", "cpp", "cxx"]):
+    # Check for C++ FIRST (before JavaScript, since "cpp" needs priority)
+    if any(word in lower_input for word in ["c++", " cpp", "cpp ", "cxx"]):
         return ("C++", ".cpp")
     
-    if any(word in lower_input for word in ["java"]):
+    # Check for other languages
+    if " js " in lower_input or lower_input.startswith("js ") or lower_input.endswith(" js") or "javascript" in lower_input or "node.js" in lower_input or "nodejs" in lower_input:
+        return ("JavaScript", ".js")
+    
+    if any(word in lower_input for word in ["typescript", " ts ", "ts "]):
+        return ("TypeScript", ".ts")
+    
+    if any(word in lower_input for word in ["golang", " go "]):
+        return ("Go", ".go")
+    
+    if any(word in lower_input for word in ["rust", " rs "]):
+        return ("Rust", ".rs")
+    
+    if any(word in lower_input for word in ["java "]):
         return ("Java", ".java")
     
     if any(word in lower_input for word in ["html", "web page", "website"]):
