@@ -63,6 +63,10 @@ class Agent:
         """
         Executes a task by constructing a persona-based prompt.
         """
+        # Extract task description
+        task_description = task.description
+        expected_output = task.expected_output
+        
         # Construct System Prompt with Persona and CoT Instructions
         system_message = (
             f"You are {self.role}.\n"
