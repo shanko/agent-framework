@@ -81,12 +81,11 @@ class Agent:
             "Thought: [Your reasoning process and analysis]\n"
             "Final Answer: [Your final output]\n"
         )
-
-        # User Message with Task and Context
-        user_content = f"Task Description: {task.description}\n"
-        user_content += f"Expected Output: {task.expected_output}\n"
-        if context:
-            user_content += f"Context from previous steps:\n{context}\n"
+        
+        # Build user content
+        user_content = f"Task Description: {task_description}\n"
+        user_content += f"Expected Output: {expected_output}\n"
+        # The original `context` parameter is removed, so we don't add it here.
 
         messages = [
             {"role": "system", "content": system_message},
@@ -94,18 +93,17 @@ class Agent:
         ]
 
         if self.verbose:
-            print(f"[{self.role}] Working on task: {task.description[:50]}...")
+            print(f"[{self.role}] Working on task: {task_description[:50]}...")
 
         from vanaras.core.logger import logger
         logger.log("AGENT_START", {
             "role": self.role,
             "goal": self.goal,
-            "task": task.description
+            "task": task_description
         })
 
         # ReAct Loop
         iterations = 0
-        max_iterations = 10
         
         while iterations < max_iterations:
             iterations += 1

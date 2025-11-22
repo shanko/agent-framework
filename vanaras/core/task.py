@@ -12,7 +12,14 @@ class Task:
         self.agent = agent
         self.output = None
 
-    def execute(self, context: str = "") -> str:
-        if not self.agent:
-            raise ValueError("Task has no agent assigned.")
-        return self.agent.execute_task(self, context)
+    def execute(self, metrics_collector=None) -> str:
+        """
+        Execute the task using the assigned agent.
+        """
+        if self.agent:
+            return self.agent.execute(
+                task=self.description,
+                expected_output=self.expected_output,
+                metrics_collector=metrics_collector
+            )
+        return "No agent assigned to this task."
