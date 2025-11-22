@@ -86,6 +86,21 @@ def reset():
     
     return jsonify({"status": "Dashboard reset"})
 
+@app.route("/api/metrics", methods=["GET"])
+def get_metrics():
+    """Get current execution metrics."""
+    from flask import jsonify
+    import os
+    
+    # Try to load metrics from the most recent metrics_report.md
+    metrics_path = "metrics_report.md"
+    if os.path.exists(metrics_path):
+        with open(metrics_path, "r") as f:
+            report = f.read()
+        return jsonify({"status": "success", "report": report})
+    else:
+        return jsonify({"status": "no_metrics", "message": "No metrics available yet"})
+
 def run_dashboard(port=5001):
     print(f"🚀 Vanaras Dashboard running at http://localhost:{port}")
     app.run(debug=True, port=port, use_reloader=False)
