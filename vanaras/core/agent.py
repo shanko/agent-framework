@@ -181,7 +181,10 @@ class Agent:
 
                     # Try to parse JSON
                     try:
-                        action_input = json.loads(action_input_str)
+                        # Use raw_decode to handle extra text after the JSON object
+                        # e.g. {"path": "foo"} \n\n Some explanation...
+                        decoder = json.JSONDecoder()
+                        action_input, _ = decoder.raw_decode(action_input_str)
                     except json.JSONDecodeError as e:
                         # Fallback: Try ast.literal_eval for single-quoted dicts (Python style)
                         try:
