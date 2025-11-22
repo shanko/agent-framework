@@ -109,16 +109,45 @@ class Agent:
         
         while iterations < max_iterations:
             iterations += 1
-            response = ask_llm(messages)
             
-            if "error" in response:
-                err = f"Error: {response['error']}"
-                logger.log("AGENT_ERROR", {"error": err})
-                return err
+            # Use streaming if verbose to show progress in real-time
+            if self.verbose:
+                print(f"[{self.role}] Thinking...", end="", flush=True)
+                response_stream = ask_llm(messages, stream=True)
                 
-            content = response.get("message", {}).get("content", "")
+                if isinstance(response_stream, dict) and "error" in response_stream:
+                     err = f"Error: {response_stream['error']}"
+                     logger.log("AGENT_ERROR", {"error": err})
+                     return err
+                
+                content = ""
+                print("\r", end="") # Clear "Thinking..."
+                
+                for line in response_stream:
+                    if line:
+                        try:
+                            chunk = json.loads(line)
+                            if "message" in chunk and "content" in chunk["message"]:
+                                token = chunk["message"]["content"]
+                                print(token, end="", flush=True)
+                                content += token
+                            if "done" in chunk and chunk["done"]:
+                                break
+                        except:
+                            pass
+                print() # Newline after stream
+                
+            else:
+                response = ask_llm(messages)
+                
+                if "error" in response:
+                    err = f"Error: {response['error']}"
+                    logger.log("AGENT_ERROR", {"error": err})
+                    return err
+                    
+                content = response.get("message", {}).get("content", "")
             
-            # Log Thought
+            # Log Thought (for structured logging)
             if "Thought:" in content:
                 thought = content.split("Thought:")[1].split("Action:")[0].split("Final Answer:")[0].strip()
                 logger.log("AGENT_THOUGHT", {
