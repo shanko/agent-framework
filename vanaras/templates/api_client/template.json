@@ -1,0 +1,26 @@
+{
+    "name": "api_client",
+    "display_name": "API Client Generator",
+    "description": "Generate type-safe API clients from OpenAPI/Swagger specs",
+    "version": "1.0.0",
+    "files": [
+        {
+            "src": "api_generator.py",
+            "dest": "api_generator.py"
+        },
+        {
+            "src": "README.md",
+            "dest": "README.md"
+        }
+    ],
+    "dependencies": [
+        "requests"
+    ],
+    "tags": [
+        "api",
+        "client",
+        "codegen",
+        "openapi",
+        "swagger"
+    ]
+}
