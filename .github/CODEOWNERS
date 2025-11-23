@@ -1,0 +1,35 @@
+# Code Owners
+
+# Global owners - all files
+* @lakshmipriyasridharan
+
+# Core framework
+/vanaras/core/ @lakshmipriyasridharan
+
+# Templates
+/vanaras/templates/ @lakshmipriyasridharan
+
+# Tools
+/vanaras/tools/ @lakshmipriyasridharan
+
+# CLI
+/vanaras/cli/ @lakshmipriyasridharan
+
+# Documentation
+/docs/ @lakshmipriyasridharan
+*.md @lakshmipriyasridharan
+
+# CI/CD and GitHub workflows
+/.github/ @lakshmipriyasridharan
+
+# Tests
+/tests/ @lakshmipriyasridharan
+
+# Configuration files
+*.yml @lakshmipriyasridharan
+*.yaml @lakshmipriyasridharan
+*.toml @lakshmipriyasridharan
+*.json @lakshmipriyasridharan
+
+# License and legal
+/LICENSE @lakshmipriyasridharan
