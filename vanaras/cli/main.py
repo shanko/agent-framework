@@ -12,8 +12,11 @@ def main():
     run_parser.add_argument("request", nargs="+", help="Task description (e.g., vanaras run create a hello world script)")
     
     # Init command
-    init_parser = subparsers.add_parser("init", help="Initialize a new project")
-    init_parser.add_argument("project_name", nargs="?", default="my_project", help="Project name")
+    init_parser = subparsers.add_parser("init", help="Initialize from a template")
+    init_parser.add_argument("template", nargs="?", help="Template name (rag_agent, code_analyzer, multi_agent_crew)")
+    init_parser.add_argument("--output", default=".", help="Output directory")
+    init_parser.add_argument("--list", action="store_true", help="List available templates")
+    init_parser.add_argument("--describe", type=str, help="Describe a template")
     
     # Dashboard command
     dash_parser = subparsers.add_parser("dashboard", help="Launch the UI Dashboard")
@@ -46,10 +49,26 @@ def main():
         from vanaras.cli.interactive import handle_request
         handle_request(request)
     elif args.command == "init":
-        # For now, init just starts the interactive session, 
-        # but we could add scaffolding logic here later.
-        print(f"🚀 Initializing Vanaras Agent...")
-        interactive_main()
+        from vanaras.cli.templates import (
+            list_templates_command,
+            describe_template_command,
+            init_command
+        )
+        
+        if args.list:
+            list_templates_command()
+        elif args.describe:
+            describe_template_command(args.describe)
+        elif args.template:
+            init_command(args.template, args.output)
+        else:
+            # Show help if no template specified
+            print("📚 Vanaras Templates\n")
+            print("Usage:")
+            print("  vanaras init <template> --output <dir>  # Create from template")
+            print("  vanaras init --list                     # List templates")
+            print("  vanaras init --describe <template>      # Describe template\n")
+            list_templates_command()
     elif args.command == "dashboard":
         from vanaras.dashboard.app import run_dashboard
         run_dashboard(port=args.port)

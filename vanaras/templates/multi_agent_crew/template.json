@@ -1,0 +1,23 @@
+{
+    "name": "multi_agent_crew",
+    "display_name": "Multi-Agent Crew",
+    "description": "Orchestrate multiple agents working together on complex tasks",
+    "version": "1.0.0",
+    "files": [
+        {
+            "src": "crew.py",
+            "dest": "crew.py"
+        },
+        {
+            "src": "README.md",
+            "dest": "README.md"
+        }
+    ],
+    "dependencies": [],
+    "tags": [
+        "crew",
+        "multi-agent",
+        "orchestration",
+        "dag"
+    ]
+}

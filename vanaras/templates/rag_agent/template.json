@@ -1,0 +1,23 @@
+{
+    "name": "rag_agent",
+    "display_name": "RAG Agent",
+    "description": "Retrieval-Augmented Generation agent with FAISS vector store",
+    "version": "1.0.0",
+    "files": [
+        {
+            "src": "rag.py",
+            "dest": "rag.py"
+        },
+        {
+            "src": "README.md",
+            "dest": "README.md"
+        }
+    ],
+    "dependencies": [],
+    "tags": [
+        "rag",
+        "retrieval",
+        "memory",
+        "faiss"
+    ]
+}
