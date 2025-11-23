@@ -83,7 +83,7 @@ We have comprehensive, **fully agentic** tutorials for every template:
 - **Compliance**: SOC 2, GDPR
 - **Support**: 24/7 SLA
 
-[Contact Sales](mailto:sales@vanaras.ai)
+[Contact Sales](mailto:2lakshmivijay@gmail.com)
 
 ## License
 
