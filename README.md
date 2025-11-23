@@ -1,6 +1,6 @@
 # Vanaras AI — Agent Framework
 [![PyPI](https://img.shields.io/pypi/v/vanaras-agent-framework.svg)]()
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)]()
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 <p align="center">
   <img src="assets/logo.jpg" alt="Vanaras AI Agents" width="300">
@@ -190,6 +190,38 @@ Vanaras follows a modular architecture:
 -   **Crew**: The engine that manages the workflow.
 -   **Tools**: Capabilities (File I/O, Search, etc.).
 
+## Enterprise Features 🔒
+
+Need enterprise-grade features? **Vanaras Enterprise** provides:
+
+- **Security**: SSO (SAML, OAuth, LDAP), RBAC, Audit Logging
+- **Scalability**: Distributed execution, Auto-scaling
+- **Compliance**: SOC 2, GDPR, HIPAA certified
+- **Integrations**: Salesforce, Jira, Slack, and more
+- **Support**: 24/7 priority support with SLA guarantees
+
+[Learn More](https://vanaras.ai/enterprise) | [Contact Sales](mailto:sales@vanaras.ai) | [View Pricing](https://vanaras.ai/pricing)
+
 ## License
 
-MIT
+**Open Source**: Apache 2.0
+
+The core Vanaras framework is open source and free to use for any purpose, including commercial use. See [LICENSE](LICENSE) for details.
+
+**Enterprise**: Proprietary license required
+
+Enterprise features require a separate commercial license. Contact [sales@vanaras.ai](mailto:sales@vanaras.ai) for pricing.
+
+## Contributing
+
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+## Community
+
+- [Discord](https://discord.gg/vanaras)
+- [GitHub Discussions](https://github.com/Vanaras-AI/agent-framework/discussions)
+- [Twitter](https://twitter.com/vanaras_ai)
+
+---
+
+**Made with ❤️ by Vanaras AI**
