@@ -1,3 +1,4 @@
+LICENSE
 MANIFEST.in
 README.md
 pyproject.toml
@@ -6,12 +7,19 @@ tests/test_ast.py
 tests/test_integration.py
 tests/test_memory.py
 tests/test_patch.py
+tests/test_plugins.py
+tests/test_registry.py
 vanaras/__init__.py
 vanaras/cli.py
 vanaras/config.py
+vanaras/analysis/__init__.py
+vanaras/analysis/metadata_parser.py
+vanaras/analysis/project_loader.py
 vanaras/cli/__init__.py
 vanaras/cli/interactive.py
 vanaras/cli/main.py
+vanaras/cli/templates.py
+vanaras/cli/tools.py
 vanaras/dashboard/templates/index.html
 vanaras/llm/__init__.py
 vanaras/llm/embedder.py
@@ -23,6 +31,8 @@ vanaras/tools/builtin_tools.py
 vanaras/tools/cli_tools.py
 vanaras/tools/executor.py
 vanaras/tools/patch_engine.py
+vanaras/tools/registry.py
+vanaras/tools/safety.py
 vanaras_agent_framework.egg-info/PKG-INFO
 vanaras_agent_framework.egg-info/SOURCES.txt
 vanaras_agent_framework.egg-info/dependency_links.txt
