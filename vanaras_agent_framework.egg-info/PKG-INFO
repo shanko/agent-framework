@@ -1,15 +1,17 @@
 Metadata-Version: 2.4
 Name: vanaras-agent-framework
-Version: 2.0.0b0
+Version: 0.1.1
 Summary: A lightweight, local-first agent framework for programmatic code execution and orchestration.
 Author: Vanaras AI
 Requires-Python: >=3.8
+License-File: LICENSE
 Requires-Dist: requests>=2.31.0
 Requires-Dist: Flask>=3.0.0
 Requires-Dist: langchain-community>=0.0.10
 Requires-Dist: langchain-core>=0.1.10
 Requires-Dist: wikipedia>=1.4.0
 Dynamic: author
+Dynamic: license-file
 Dynamic: requires-dist
 Dynamic: requires-python
 Dynamic: summary
