@@ -76,6 +76,10 @@
                     class="text-sky-400 font-light">Mission Control</span></h1>
         </div>
         <div class="flex items-center gap-4 text-sm text-slate-400">
+            <button onclick="resetDashboard()"
+                class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-xs font-medium transition-colors">
+                🔄 Reset
+            </button>
             <div class="flex items-center gap-2">
                 <span class="status-dot status-active" id="connection-status"></span>
                 <span id="connection-text">Connected</span>
@@ -121,6 +125,21 @@
         </div>
     </main>
 
+    <!-- Footer Input -->
+    <footer class="h-16 border-t border-slate-700 bg-slate-900/50 backdrop-blur-md flex items-center px-6 gap-4">
+        <div class="flex-1 relative">
+            <input type="text" id="command-input"
+                class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
+                placeholder="Type a command (e.g., 'create a snake game')..."
+                onkeydown="if(event.key === 'Enter') sendCommand()">
+            <div class="absolute right-3 top-2.5 text-xs text-slate-500">⏎ to send</div>
+        </div>
+        <button onclick="sendCommand()"
+            class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+            Run
+        </button>
+    </footer>
+
     <script>
         const agentGrid = document.getElementById('agent-grid');
         const taskList = document.getElementById('task-list');
@@ -161,6 +180,14 @@
                 updateAgent(data.data.role, "Idle", null, "Task Completed");
             } else if (data.event === "TASK_START") {
                 addTask(data.data.description);
+                // Also update the agent assigned to this task if we knew who it was
+                if (data.data.agent) {
+                    updateAgent(data.data.agent, "Working", data.data.description);
+                }
+            } else if (data.event === "PLAN_CREATED") {
+                // Clear old tasks and add new ones
+                taskList.innerHTML = '';
+                data.data.tasks.forEach(t => addTask(t.description));
             }
         }
 
@@ -236,16 +263,101 @@
             const div = document.createElement('div');
             const time = new Date().toLocaleTimeString().split(' ')[0];
             let color = 'text-slate-400';
-            if (data.event.includes('ERROR')) color = 'text-red-400';
-            if (data.event.includes('START')) color = 'text-green-400';
+            let icon = '🔹';
 
-            div.className = `flex gap-2 ${color} hover:bg-white/5 p-1 rounded`;
-            div.innerHTML = `<span class="opacity-50">[${time}]</span> <span class="font-bold">${data.event}</span>`;
+            if (data.event.includes('ERROR')) { color = 'text-red-400'; icon = '❌'; }
+            else if (data.event.includes('START') || data.event.includes('CREATED')) { color = 'text-green-400'; icon = '🚀'; }
+            else if (data.event === 'TOOL_START') { color = 'text-yellow-400'; icon = '🔧'; }
+            else if (data.event === 'TOOL_OUTPUT') { color = 'text-slate-500'; icon = '📄'; }
+            else if (data.event === 'USER_COMMAND') { color = 'text-sky-400'; icon = '👤'; }
+
+            div.className = `flex gap-2 ${color} hover:bg-white/5 p-1 rounded font-mono text-xs border-b border-white/5`;
+
+            let content = '';
+            if (data.event === 'TOOL_START') {
+                content = `Running <b>${data.data.tool}</b> with <span class="opacity-75">${JSON.stringify(data.data.input)}</span>`;
+            } else if (data.event === 'TOOL_OUTPUT') {
+                content = `Result: <span class="opacity-75">${data.data.output}</span>`;
+            } else if (data.data.description) {
+                content = data.data.description;
+            } else if (data.data.thought) {
+                content = data.data.thought;
+            } else if (data.data.message) {
+                content = data.data.message;
+            } else {
+                content = JSON.stringify(data.data);
+            }
+
+            div.innerHTML = `<span class="opacity-50 shrink-0">[${time}]</span> <span class="shrink-0">${icon}</span> <span class="break-all">${content}</span>`;
             logFeed.prepend(div);
         }
 
         function clearLogs() {
             logFeed.innerHTML = '';
+        }
+
+        function resetDashboard() {
+            if (!confirm('Reset dashboard? This will clear all agents, tasks, and logs.')) {
+                return;
+            }
+
+            fetch('/api/reset', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    // Clear UI
+                    agentGrid.innerHTML = '';
+                    taskList.innerHTML = '<div class="text-slate-500 text-sm italic text-center mt-4">No active tasks</div>';
+                    logFeed.innerHTML = '';
+
+                    // Reset agents state
+                    for (let key in agents) {
+                        delete agents[key];
+                    }
+
+                    console.log('Dashboard reset:', data);
+                })
+                .catch(err => {
+                    console.error('Reset error:', err);
+                    alert('Failed to reset dashboard');
+                });
+        }
+
+        function sendCommand() {
+            const input = document.getElementById('command-input');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+
+            // Optimistic UI update
+            addLog({ event: "USER_COMMAND", data: {} }); // Placeholder log
+            // Actually we can just let the server log it if we want, but let's show it immediately
+            const div = document.createElement('div');
+            const time = new Date().toLocaleTimeString().split(' ')[0];
+            div.className = `flex gap-2 text-sky-400 hover:bg-white/5 p-1 rounded`;
+            div.innerHTML = `<span class="opacity-50">[${time}]</span> <span class="font-bold">USER: ${cmd}</span>`;
+            logFeed.prepend(div);
+
+            input.value = '';
+            input.disabled = true;
+
+            fetch('/api/command', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ command: cmd })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    console.log("Command sent:", data);
+                    input.disabled = false;
+                    input.focus();
+                })
+                .catch(err => {
+                    console.error("Error:", err);
+                    input.disabled = false;
+                    addLog({ event: "ERROR", data: { message: "Failed to send command" } });
+                });
         }
 
         // Start

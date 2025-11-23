@@ -1,18 +1,15 @@
 Metadata-Version: 2.4
 Name: vanaras-agent-framework
-Version: 0.3.0
-Summary: Local agent framework with FAISS memory, tools, AST engine, patch engine, and Llama 3.1 tool-calling.
-Author: Vijay
-Requires-Python: >=3.10
-Description-Content-Type: text/markdown
-Requires-Dist: fastapi>=0.95
-Requires-Dist: uvicorn[standard]>=0.20
-Requires-Dist: requests>=2.31
-Requires-Dist: numpy>=1.25
-Requires-Dist: faiss-cpu>=1.7.4
-Requires-Dist: sentence-transformers>=2.2.2
-Requires-Dist: portalocker>=2.8.0
-Requires-Dist: tree_sitter>=0.20.0
-Requires-Dist: unidiff>=0.6.0
-Requires-Dist: pytest>=7.0
-Requires-Dist: python-dotenv>=1.0
+Version: 2.0.0b0
+Summary: A lightweight, local-first agent framework for programmatic code execution and orchestration.
+Author: Vanaras AI
+Requires-Python: >=3.8
+Requires-Dist: requests>=2.31.0
+Requires-Dist: Flask>=3.0.0
+Requires-Dist: langchain-community>=0.0.10
+Requires-Dist: langchain-core>=0.1.10
+Requires-Dist: wikipedia>=1.4.0
+Dynamic: author
+Dynamic: requires-dist
+Dynamic: requires-python
+Dynamic: summary

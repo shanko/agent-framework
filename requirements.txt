@@ -10,4 +10,5 @@ python-dotenv>=1.0
 flask>=3.0
 langchain-community>=0.0.10
 langchain-core>=0.1.10
+networkx
 wikipedia>=1.4.0

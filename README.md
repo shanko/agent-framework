@@ -1,6 +1,6 @@
 # Vanaras AI — Agent Framework
 [![PyPI](https://img.shields.io/pypi/v/vanaras-agent-framework.svg)]()
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)]()
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 <p align="center">
   <img src="assets/logo.jpg" alt="Vanaras AI Agents" width="300">
@@ -159,14 +159,69 @@ crew = Crew(
 result = crew.kickoff()
 ```
 
+## Agentic Workflow 🤖
+
+Vanaras is now a fully **Agentic AI Framework**. It doesn't just run code; it thinks, plans, and reviews.
+
+### The "Brain" of Vanaras:
+1.  **Planner Agent**: Breaks down complex goals (e.g., "Build a game") into step-by-step tasks.
+2.  **Developer Agent**: Writes the code for each task, using tools to read/write files.
+3.  **Critic Agent (Tech Lead)**: Reviews the code for security, style, and best practices.
+4.  **Validation Agent (QA)**: Runs the code to ensure it works and fixes bugs automatically.
+
+### Example:
+```bash
+vanaras run
+> create a snake game with a score menu
+```
+
+**What happens internally:**
+1.  **Planner**: "I need to create `snake.py`, `menu.py`, and `main.py`."
+2.  **Developer**: Creates `snake.py`... then `menu.py`... then `main.py`.
+3.  **Critic**: "Wait, `menu.py` has a hardcoded path. Fix it."
+4.  **Validator**: Runs `main.py`. "It crashed on line 10. Fixing..."
+5.  **Result**: A fully working game.
+
 ## Architecture
 
 Vanaras follows a modular architecture:
--   **Agents**: The "brains" that use LLMs and Tools.
+-   **Agents**: The "brains" (Planner, Developer, Critic, Validator).
 -   **Tasks**: Units of work assigned to agents.
 -   **Crew**: The engine that manages the workflow.
 -   **Tools**: Capabilities (File I/O, Search, etc.).
 
+## Enterprise Features 🔒
+
+Need enterprise-grade features? **Vanaras Enterprise** provides:
+
+- **Security**: SSO (SAML, OAuth, LDAP), RBAC, Audit Logging
+- **Scalability**: Distributed execution, Auto-scaling
+- **Compliance**: SOC 2, GDPR, HIPAA certified
+- **Integrations**: Salesforce, Jira, Slack, and more
+- **Support**: 24/7 priority support with SLA guarantees
+
+[Learn More](https://vanaras.ai/enterprise) | [Contact Sales](mailto:sales@vanaras.ai) | [View Pricing](https://vanaras.ai/pricing)
+
 ## License
 
-MIT
+**Open Source**: Apache 2.0
+
+The core Vanaras framework is open source and free to use for any purpose, including commercial use. See [LICENSE](LICENSE) for details.
+
+**Enterprise**: Proprietary license required
+
+Enterprise features require a separate commercial license. Contact [sales@vanaras.ai](mailto:sales@vanaras.ai) for pricing.
+
+## Contributing
+
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+## Community
+
+- [Discord](https://discord.gg/vanaras)
+- [GitHub Discussions](https://github.com/Vanaras-AI/agent-framework/discussions)
+- [Twitter](https://twitter.com/vanaras_ai)
+
+---
+
+**Made with ❤️ by Vanaras AI**

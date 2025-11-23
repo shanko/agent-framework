@@ -1,0 +1,24 @@
+{
+    "name": "data_pipeline",
+    "display_name": "Data Pipeline Orchestrator",
+    "description": "ETL pipeline orchestration with DAG-based task dependencies",
+    "version": "1.0.0",
+    "files": [
+        {
+            "src": "pipeline.py",
+            "dest": "pipeline.py"
+        },
+        {
+            "src": "README.md",
+            "dest": "README.md"
+        }
+    ],
+    "dependencies": [],
+    "tags": [
+        "etl",
+        "pipeline",
+        "data",
+        "orchestration",
+        "dag"
+    ]
+}

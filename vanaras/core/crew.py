@@ -6,6 +6,7 @@ from vanaras.core.task import Task
 class Process(Enum):
     SEQUENTIAL = "sequential"
     HIERARCHICAL = "hierarchical"
+    DAG = "dag"
 
 class Crew:
     def __init__(
@@ -16,22 +17,82 @@ class Crew:
         manager_agent: Optional[Agent] = None,
         verbose: bool = False
     ):
+        MAX_TASKS = 10  # Prevent resource exhaustion
+        
+        if len(tasks) > MAX_TASKS:
+            raise ValueError(
+                f"Too many tasks ({len(tasks)}). Maximum is {MAX_TASKS} tasks per crew.\n"
+                f"Consider breaking your request into smaller chunks."
+            )
+        
         self.agents = agents
         self.tasks = tasks
         self.process = process
         self.manager_agent = manager_agent
         self.verbose = verbose
+        
+        # Initialize metrics collector
+        from vanaras.core.metrics import MetricsCollector
+        self.metrics = MetricsCollector()
 
     def kickoff(self) -> str:
         """
         Starts the execution of the crew.
         """
+        import time
+        start_time = time.time()
+        
         if self.process == Process.SEQUENTIAL:
-            return self._execute_sequential()
+            result = self._execute_sequential()
         elif self.process == Process.HIERARCHICAL:
-            return self._execute_hierarchical()
+            result = self._execute_hierarchical()
+        elif self.process == Process.DAG:
+            result = self._execute_dag()
         else:
             raise NotImplementedError(f"Process {self.process} not implemented yet.")
+        
+        # Finalize metrics and save report
+        self.metrics.finalize()
+        try:
+            report_path = self.metrics.save_report("metrics_report.md")
+            print(f"\n📊 Metrics report saved to: {report_path}")
+        except Exception as e:
+            print(f"\n⚠️  Could not save metrics report: {e}")
+        
+        # Print summary
+        summary = self.metrics.get_summary()
+        print(f"\n📈 Execution Summary: {summary['duration']} | Tokens: {summary['tokens']:,} | Tools: {summary['tools_used']} | Errors: {summary['errors']}")
+        
+        return result
+
+    def _execute_dag(self) -> str:
+        """Execute tasks using DAG with parallel execution."""
+        from vanaras.core.dag_executor import DAGExecutor
+        from vanaras.core.logger import logger
+        import json
+        
+        logger.log("CREW_START", {"process": "dag", "tasks": len(self.tasks)})
+        
+        if self.verbose:
+            print(f"\n[Crew] Executing {len(self.tasks)} tasks using DAG (parallel) execution...")
+        
+        # Create DAG executor
+        executor = DAGExecutor(
+            tasks=self.tasks,
+            max_parallel=3,  # TODO: Make configurable
+            metrics_collector=self.metrics
+        )
+        
+        # Execute
+        summary = executor.execute()
+        
+        logger.log("CREW_END", {"process": "dag", "summary": summary})
+        
+        if self.verbose:
+            print(f"\n[Crew] DAG execution complete: {summary['completed']}/{summary['total']} tasks completed")
+        
+        # Return combined results
+        return summary.get("summary", json.dumps(summary, indent=2))
 
     def _execute_hierarchical(self) -> str:
         from vanaras.core.logger import logger
@@ -153,6 +214,8 @@ class Crew:
             })
 
             # Execute task with context from previous tasks
+            if self.verbose:
+                print(f"\n✨ Working on it ({task.agent.role})...")
             result = task.execute(context)
             task.output = result
             

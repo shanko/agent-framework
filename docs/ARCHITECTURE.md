@@ -26,13 +26,18 @@ Core components and responsibilities
 - `vanaras/core/agent_manager.py` — orchestrator entrypoint. Public API:
   - `run_task(goal: str, workspace: str = "default")` — calls the planner, executes each step via `CodeAgent`, and records execution logs in `MemoryAgent`.
 
-- `vanaras/core/planner_agent.py` — PlannerAgent builds a plan (currently heuristic/stub):
-  - `plan(goal, workspace)` -> returns a dict `{"goal":..., "steps":[...]}`.
-  - Steps are small dicts: `{id, type, tool, desc}`. Example: `{"id":"s1","type":"code","tool":"write_file","desc":"create sandbox/foo.py with content: ..."}`.
+- `vanaras/core/planner_agent.py` — PlannerAgent builds a plan:
+  - `plan(goal)` -> returns a structured list of tasks `[{"description":..., "expected_output":..., "assigned_agent":...}]`.
+  - Uses a specialized system prompt to decompose complex goals into sequential steps.
 
-- `vanaras/core/code_agent.py` — CodeAgent executes plan steps:
-  - Uses `vanaras.tools.run_tool` to perform actions. For example, write and read steps map to `write_file` and `read_file` tools.
-  - The agent provides naive parsing of `desc` to obtain path and content for `write_file` steps.
+- `vanaras/core/code_agent.py` — (Legacy) Base for code execution.
+- `vanaras/core/critic_agent.py` — CriticAgent (Senior Tech Lead):
+  - Reviews code for security, quality, and best practices.
+  - Produces a review report (`sandbox/review.md`).
+
+- `vanaras/core/validator_agent.py` — ValidationAgent (QA Engineer):
+  - Runs code using `RunScriptTool`.
+  - Detects runtime errors and reports them for fixing.
 
 - `vanaras/core/memory_agent.py` — MemoryAgent is a thin wrapper over `vanaras/memory/memory_store.py`.
 

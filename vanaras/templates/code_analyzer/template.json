@@ -1,0 +1,23 @@
+{
+    "name": "code_analyzer",
+    "display_name": "Code Analyzer",
+    "description": "Analyze codebases using Vanaras' Project Loader and AST engine",
+    "version": "1.0.0",
+    "files": [
+        {
+            "src": "analyzer.py",
+            "dest": "analyzer.py"
+        },
+        {
+            "src": "README.md",
+            "dest": "README.md"
+        }
+    ],
+    "dependencies": [],
+    "tags": [
+        "analysis",
+        "code",
+        "ast",
+        "project-loader"
+    ]
+}

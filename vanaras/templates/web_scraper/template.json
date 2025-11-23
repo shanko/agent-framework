@@ -1,0 +1,26 @@
+{
+    "name": "web_scraper",
+    "display_name": "Web Scraper Agent",
+    "description": "Intelligent web scraping with multi-agent coordination",
+    "version": "1.0.0",
+    "files": [
+        {
+            "src": "scraper.py",
+            "dest": "scraper.py"
+        },
+        {
+            "src": "README.md",
+            "dest": "README.md"
+        }
+    ],
+    "dependencies": [
+        "requests",
+        "beautifulsoup4"
+    ],
+    "tags": [
+        "web",
+        "scraping",
+        "data-extraction",
+        "multi-agent"
+    ]
+}

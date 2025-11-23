@@ -1,0 +1,23 @@
+{
+    "name": "testing_framework",
+    "display_name": "Testing Framework",
+    "description": "Automated testing framework with multi-agent test generation",
+    "version": "1.0.0",
+    "files": [
+        {
+            "src": "test_framework.py",
+            "dest": "test_framework.py"
+        },
+        {
+            "src": "README.md",
+            "dest": "README.md"
+        }
+    ],
+    "dependencies": [],
+    "tags": [
+        "testing",
+        "qa",
+        "automation",
+        "test-generation"
+    ]
+}

@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="vanaras-agent-framework",
-    version="0.1.1",
+    version="0.1.1",  # downgraded version
     description="A lightweight, local-first agent framework for programmatic code execution and orchestration.",
     author="Vanaras AI",
     packages=find_packages(),
@@ -15,7 +15,8 @@ setup(
     ],
     entry_points={
         "console_scripts": [
-            "vanaras=vanaras.cli:main",
+            "vanaras=vanaras.cli.main:main",
+            "vanaras-init=vanaras.cli.interactive:main",
         ],
     },
     include_package_data=True,
