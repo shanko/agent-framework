@@ -1,0 +1,23 @@
+{
+    "name": "cli_app",
+    "display_name": "CLI App Generator",
+    "description": "Generate production-ready CLI applications with argparse, config management, and logging",
+    "version": "1.0.0",
+    "files": [
+        {
+            "src": "cli_generator.py",
+            "dest": "cli_generator.py"
+        },
+        {
+            "src": "README.md",
+            "dest": "README.md"
+        }
+    ],
+    "dependencies": [],
+    "tags": [
+        "cli",
+        "argparse",
+        "generator",
+        "scaffolding"
+    ]
+}

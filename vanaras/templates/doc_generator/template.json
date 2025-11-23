@@ -1,0 +1,23 @@
+{
+    "name": "doc_generator",
+    "display_name": "Documentation Generator",
+    "description": "Auto-generate comprehensive documentation from Python code using AST analysis",
+    "version": "1.0.0",
+    "files": [
+        {
+            "src": "doc_generator.py",
+            "dest": "doc_generator.py"
+        },
+        {
+            "src": "README.md",
+            "dest": "README.md"
+        }
+    ],
+    "dependencies": [],
+    "tags": [
+        "documentation",
+        "ast",
+        "markdown",
+        "api-reference"
+    ]
+}
