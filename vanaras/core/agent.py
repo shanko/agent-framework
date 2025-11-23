@@ -25,7 +25,39 @@ class Agent:
         if memory:
             from vanaras.core.memory_agent import MemoryAgent
             self.memory = []
+        
+        # Plugin system integration
+        self._setup_plugins()
+        
         self.system_prompt = self._build_system_prompt()
+    
+    def _setup_plugins(self):
+        """Setup enterprise plugins if available."""
+        try:
+            from vanaras.core.plugins import features, plugin_manager
+            
+            # Check for audit logging
+            if features.is_enabled('audit_logging'):
+                audit_logger_class = plugin_manager.get_audit_logger()
+                if audit_logger_class:
+                    self.audit_logger = audit_logger_class()
+                    self._log_audit('agent.created', 'system', metadata={
+                        'role': self.role,
+                        'goal': self.goal
+                    })
+                else:
+                    self.audit_logger = None
+            else:
+                self.audit_logger = None
+        except ImportError:
+            # Plugin system not available
+            self.audit_logger = None
+    
+    def _log_audit(self, event_type: str, user_id: str, **kwargs):
+        """Log an audit event if audit logging is enabled."""
+        if self.audit_logger:
+            self.audit_logger.log_event(event_type, user_id, **kwargs)
+
 
     def _build_system_prompt(self) -> str:
         """Build the system prompt for the agent."""
