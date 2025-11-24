@@ -18,6 +18,11 @@ def main():
     init_parser.add_argument("--list", action="store_true", help="List available templates")
     init_parser.add_argument("--describe", type=str, help="Describe a template")
     
+    # Serve command
+    serve_parser = subparsers.add_parser("serve", help="Start the Vanaras Python Bridge server")
+    serve_parser.add_argument("--host", default="127.0.0.1", help="Host to bind to")
+    serve_parser.add_argument("--port", type=int, default=5000, help="Port to listen on")
+    
     # Dashboard command
     dash_parser = subparsers.add_parser("dashboard", help="Launch the UI Dashboard")
     dash_parser.add_argument("--port", type=int, default=5001, help="Port to run the dashboard on")
