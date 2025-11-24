@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="vanaras-agent-framework",
-    version="2.0.2",  # patch release for pypi links
+    version="2.1.0",  # Major update: UI extraction & core fixes
     description="A lightweight, local-first agent framework for programmatic code execution and orchestration.",
     long_description=open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
