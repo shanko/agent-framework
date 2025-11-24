@@ -4,7 +4,12 @@ sidebar_position: 6
 
 # Orchestrating a Multi-Agent Crew
 
+<img src="/img/logo.jpg" alt="Vanaras Logo" width="100" align="right" />
+
 Single agents are powerful, but teams of agents are unstoppable. In this tutorial, we'll build a **Marketing Crew** consisting of a Researcher, a Writer, and a Social Media Manager.
+
+> **Source Code**: [View on GitHub](https://github.com/vanarasai/agent-framework/tree/main/vanaras/cli/templates.py)
+
 
 ## Step 1: Initialize
 

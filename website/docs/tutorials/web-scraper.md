@@ -2,9 +2,14 @@
 sidebar_position: 2
 ---
 
-# Competitive Intelligence Scraper
+# Competitive Intel# Building a Web Scraper
 
-In this tutorial, we'll build a robust web scraper that tracks competitor prices. We'll use the `web_scraper` template and leverage the agent's ability to understand semantic structure, making our scraper resilient to layout changes.
+<img src="/img/logo.jpg" alt="Vanaras Logo" width="100" align="right" />
+
+In this tutorial, we will build a competitive intelligence scraper that monitors competitor pricing. We'll use the `web_scraper` template.
+
+> **Source Code**: [View on GitHub](https://github.com/vanarasai/agent-framework/tree/main/vanaras/cli/templates.py)
+ and leverage the agent's ability to understand semantic structure, making our scraper resilient to layout changes.
 
 ## Prerequisites
 

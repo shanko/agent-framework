@@ -4,7 +4,12 @@ sidebar_position: 9
 
 # Building CLI Tools
 
+<img src="/img/logo.jpg" alt="Vanaras Logo" width="100" align="right" />
+
 Every developer needs custom CLI tools. The `cli_app` template makes building them trivial.
+
+> **Source Code**: [View on GitHub](https://github.com/vanarasai/agent-framework/tree/main/vanaras/cli/templates.py)
+
 
 ## Step 1: Initialize
 

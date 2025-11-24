@@ -4,7 +4,12 @@ sidebar_position: 8
 
 # Generating API Clients
 
+<img src="/img/logo.jpg" alt="Vanaras Logo" width="100" align="right" />
+
 Need a Python SDK for an internal API? Don't write it by hand. Use the `api_client` template.
+
+> **Source Code**: [View on GitHub](https://github.com/vanarasai/agent-framework/tree/main/vanaras/cli/templates.py)
+
 
 ## Step 1: Initialize
 

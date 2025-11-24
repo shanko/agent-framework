@@ -1,6 +1,6 @@
 # Execution Metrics Report
 
-**Duration:** 0m 0s
+**Duration:** 2m 52s
 **Status:** ✅ Success
 
 ## Token Usage

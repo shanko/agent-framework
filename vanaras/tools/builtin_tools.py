@@ -147,6 +147,10 @@ class FileTool:
     
     def run(self, path: str, content: str) -> str:
         return tool_write_file(path, content)
+    
+    def execute(self, path: str, content: str) -> str:
+        """Execute method for agent compatibility."""
+        return self.run(path, content)
 
 
 class PatchTool:
@@ -156,6 +160,10 @@ class PatchTool:
     
     def run(self, path: str, patch: str) -> str:
         return tool_patch_file(path, patch)
+    
+    def execute(self, path: str, patch: str) -> str:
+        """Execute method for agent compatibility."""
+        return self.run(path, patch)
 
 
 # ============================================================================

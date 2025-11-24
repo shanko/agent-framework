@@ -4,6 +4,12 @@ sidebar_position: 3
 
 # Automating Documentation
 
+<img src="/img/logo.jpg" alt="Vanaras Logo" width="100" align="right" />
+
+In this tutorial, we will build an agent that automatically generates documentation for your codebase. We'll use the `doc_generator` template.
+
+> **Source Code**: [View on GitHub](https://github.com/vanarasai/agent-framework/tree/main/vanaras/cli/templates.py) to automatically generate up-to-date documentation for a Python project.
+
 Documentation is often the last priority for developers, leading to outdated or missing docs. In this tutorial, we'll use the `doc_generator` template to automatically generate up-to-date documentation for a Python project.
 
 ## Prerequisites

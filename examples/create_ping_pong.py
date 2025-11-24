@@ -31,7 +31,9 @@ def main():
             "- A simple AI opponent or a second player paddle.\n"
             "- Score tracking.\n"
             "IMPORTANT: You MUST use the 'write_file' tool to save the code to 'sandbox/ping_pong.py'. "
-            "Do not just print the code."
+            "Do not just print the code.\n"
+            "CRITICAL: Do NOT use 'input()' or any blocking calls that wait for user interaction. "
+            "The game should run automatically or be playable without initial blocking prompts."
         ),
         expected_output="A confirmation that the file 'sandbox/ping_pong.py' has been created successfully.",
         agent=developer

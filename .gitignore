@@ -3,7 +3,6 @@ __pycache__/
 *.pyc
 vanaras/memory/faiss.index
 vanaras/memory/metadata.json
-sandbox/*
 workspaces/*
 .vscode/
 .DS_Store
@@ -16,3 +15,4 @@ build/
 
 # Event logs
 vanaras_events.jsonl
+vanaras-flow/

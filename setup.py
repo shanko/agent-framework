@@ -2,8 +2,10 @@ from setuptools import setup, find_packages
 
 setup(
     name="vanaras-agent-framework",
-    version="0.1.1",  # downgraded version
+    version="2.0.2",  # patch release for pypi links
     description="A lightweight, local-first agent framework for programmatic code execution and orchestration.",
+    long_description=open("README.md", encoding="utf-8").read(),
+    long_description_content_type="text/markdown",
     author="Vanaras AI",
     packages=find_packages(),
     install_requires=[
