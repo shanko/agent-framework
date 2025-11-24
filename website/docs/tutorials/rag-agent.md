@@ -4,7 +4,12 @@ sidebar_position: 4
 
 # Building a RAG Agent
 
+<img src="/img/logo.jpg" alt="Vanaras Logo" width="100" align="right" />
+
 Retrieval-Augmented Generation (RAG) allows agents to answer questions based on your specific documents. In this tutorial, we'll build a Legal Document Assistant entirely using the Vanaras CLI Agent.
+
+> **Source Code**: [View on GitHub](https://github.com/vanarasai/agent-framework/tree/main/vanaras/cli/templates.py)
+
 
 ## Prerequisites
 

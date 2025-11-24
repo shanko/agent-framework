@@ -4,7 +4,12 @@ sidebar_position: 5
 
 # Automating Code Reviews
 
+<img src="/img/logo.jpg" alt="Vanaras Logo" width="100" align="right" />
+
 Legacy codebases can be daunting. In this tutorial, we'll use the `code_analyzer` template to build an agent that audits Python code for complexity and style issues.
+
+> **Source Code**: [View on GitHub](https://github.com/vanarasai/agent-framework/tree/main/vanaras/cli/templates.py)
+
 
 ## Step 1: Initialize
 

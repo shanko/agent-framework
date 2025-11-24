@@ -4,7 +4,12 @@ sidebar_position: 1
 
 # Building a Financial Analyst Agent
 
+<img src="/img/logo.jpg" alt="Vanaras Logo" width="100" align="right" />
+
 In this tutorial, we will build a financial analyst agent that can fetch stock data, calculate key metrics, and generate a summary report. We'll use the `data_pipeline` template as a starting point.
+
+> **Source Code**: [View on GitHub](https://github.com/vanarasai/agent-framework/tree/main/vanaras/cli/templates.py)
+
 
 ## Prerequisites
 

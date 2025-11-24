@@ -4,7 +4,12 @@ sidebar_position: 7
 
 # Auto-Generating Test Suites
 
+<img src="/img/logo.jpg" alt="Vanaras Logo" width="100" align="right" />
+
 Writing tests for legacy code is tedious. Let's use the `testing_framework` template to have an agent write `pytest` cases for us.
+
+> **Source Code**: [View on GitHub](https://github.com/vanarasai/agent-framework/tree/main/vanaras/cli/templates.py)
+
 
 ## Step 1: Initialize
 

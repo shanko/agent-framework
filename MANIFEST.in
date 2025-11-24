@@ -1,1 +1,1 @@
-recursive-include vanaras/dashboard/templates *
+# recursive-include vanaras/dashboard/templates * (UI moved to vanaras-flow)

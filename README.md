@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 <p align="center">
-  <img src="website/static/img/logo.jpg" alt="Vanaras AI Agents" width="300">
+  <img src="https://raw.githubusercontent.com/vanarasai/agent-framework/main/website/static/img/logo.jpg" alt="Vanaras AI Agents" width="300">
 </p>
 
 Vanaras is a **Local First**, extensible agent framework for programmatic code tasks, tool execution, and memory-backed context. It provides a minimal planner, a code executor, a memory store (FAISS), and a sandboxed tools layer that agents call to read/write files, run code, and apply patches.
@@ -12,9 +12,9 @@ Vanaras is a **Local First**, extensible agent framework for programmatic code t
 
 Full documentation is available at **[vanaras.ai](https://vanaras.ai)** (or run locally with `npm start` in `website/`).
 
-- [Getting Started](website/docs/getting-started/installation.md)
-- [Core Concepts](website/docs/core-concepts/architecture.md)
-- [API Reference](website/docs/api-reference/api-reference.md)
+- [Getting Started](https://github.com/vanarasai/agent-framework/blob/main/website/docs/getting-started/installation.md)
+- [Core Concepts](https://github.com/vanarasai/agent-framework/blob/main/website/docs/core-concepts/architecture.md)
+- [API Reference](https://github.com/vanarasai/agent-framework/blob/main/website/docs/api-reference/api-reference.md)
 
 ## 🚀 Key Features
 
@@ -65,15 +65,15 @@ vanaras run
 
 We have comprehensive, **fully agentic** tutorials for every template:
 
-1.  **[Financial Analyst](website/docs/tutorials/financial-analyst.md)**: Build an ETL pipeline.
-2.  **[Web Scraper](website/docs/tutorials/web-scraper.md)**: Track competitor prices.
-3.  **[Doc Generator](website/docs/tutorials/automating-docs.md)**: Auto-generate documentation.
-4.  **[RAG Agent](website/docs/tutorials/rag-agent.md)**: Chat with legal documents.
-5.  **[Code Analyzer](website/docs/tutorials/code-analyzer.md)**: Audit legacy code.
-6.  **[Multi-Agent Crew](website/docs/tutorials/multi-agent-crew.md)**: Orchestrate a marketing team.
-7.  **[Testing Framework](website/docs/tutorials/testing-framework.md)**: Auto-generate test suites.
-8.  **[API Client](website/docs/tutorials/api-client.md)**: Generate SDKs from OpenAPI.
-9.  **[CLI App](website/docs/tutorials/cli-app.md)**: Build custom CLI tools.
+1.  **[Financial Analyst](https://github.com/vanarasai/agent-framework/blob/main/website/docs/tutorials/financial-analyst.md)**: Build an ETL pipeline.
+2.  **[Web Scraper](https://github.com/vanarasai/agent-framework/blob/main/website/docs/tutorials/web-scraper.md)**: Track competitor prices.
+3.  **[Doc Generator](https://github.com/vanarasai/agent-framework/blob/main/website/docs/tutorials/automating-docs.md)**: Auto-generate documentation.
+4.  **[RAG Agent](https://github.com/vanarasai/agent-framework/blob/main/website/docs/tutorials/rag-agent.md)**: Chat with legal documents.
+5.  **[Code Analyzer](https://github.com/vanarasai/agent-framework/blob/main/website/docs/tutorials/code-analyzer.md)**: Audit legacy code.
+6.  **[Multi-Agent Crew](https://github.com/vanarasai/agent-framework/blob/main/website/docs/tutorials/multi-agent-crew.md)**: Orchestrate a marketing team.
+7.  **[Testing Framework](https://github.com/vanarasai/agent-framework/blob/main/website/docs/tutorials/testing-framework.md)**: Auto-generate test suites.
+8.  **[API Client](https://github.com/vanarasai/agent-framework/blob/main/website/docs/tutorials/api-client.md)**: Generate SDKs from OpenAPI.
+9.  **[CLI App](https://github.com/vanarasai/agent-framework/blob/main/website/docs/tutorials/cli-app.md)**: Build custom CLI tools.
 
 ## Enterprise Features 🔒
 
